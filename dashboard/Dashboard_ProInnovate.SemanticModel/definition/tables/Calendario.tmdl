@@ -1,0 +1,81 @@
+/// Tabla de fechas continua para las funciones de inteligencia de tiempo. Cubre los años completos de Fecha_Inicio.
+table Calendario
+	lineageTag: 1c43588d-2be6-4c0a-92cb-fa3fc5abc75e
+	dataCategory: Time
+
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 069b4a7b-4c45-4285-8eee-c0755a51187d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fecha]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Anio
+		dataType: int64
+		formatString: 0
+		lineageTag: 6834d801-63bf-4eae-b169-38dd4b1a4148
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Anio]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes_Num
+		dataType: int64
+		formatString: 0
+		lineageTag: 8b565edc-ed7e-4d1e-ba18-246590470a04
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes_Num]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		dataType: string
+		lineageTag: 5e99fa87-c530-4771-8650-8ec7a4383d63
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes]
+		sortByColumn: Mes_Num
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trimestre
+		dataType: string
+		lineageTag: e9d0cead-0310-4ac4-ad97-49e078cbf34b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Anio_Mes
+		dataType: string
+		lineageTag: 9cd05da5-bc20-48c3-9b2f-d0ca074208b7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Anio_Mes]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendario = calculated
+		mode: import
+		source =
+				VAR FechaMinima = DATE ( YEAR ( MIN ( Proyectos[Fecha_Inicio] ) ), 1, 1 )
+				VAR FechaMaxima = DATE ( YEAR ( MAX ( Proyectos[Fecha_Inicio] ) ), 12, 31 )
+				RETURN
+				    ADDCOLUMNS (
+				        SELECTCOLUMNS ( CALENDAR ( FechaMinima, FechaMaxima ), "Fecha", [Date] ),
+				        "Anio", YEAR ( [Fecha] ),
+				        "Mes_Num", MONTH ( [Fecha] ),
+				        "Mes", FORMAT ( [Fecha], "mmm" ),
+				        "Trimestre", "T" & QUARTER ( [Fecha] ),
+				        "Anio_Mes", FORMAT ( [Fecha], "yyyy-mm" )
+				    )
+

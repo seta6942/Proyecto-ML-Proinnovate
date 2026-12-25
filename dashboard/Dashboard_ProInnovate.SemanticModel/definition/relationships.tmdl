@@ -1,0 +1,13 @@
+relationship Proyectos_Region
+	fromColumn: Proyectos.Region
+	toColumn: Dim_Region.Region
+
+relationship Proyectos_Sector
+	fromColumn: Proyectos.Cluster_Innovacion
+	toColumn: Dim_Sector.Cluster_Innovacion
+
+relationship Proyectos_Calendario
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Proyectos.Fecha_Inicio
+	toColumn: Calendario.Fecha
+

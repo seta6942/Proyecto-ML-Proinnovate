@@ -1,0 +1,6 @@
+/// Carpeta con las tablas que exporta PROINNOVATE_ML_Pipeline.py. Se cambia en Transformar datos > Editar parámetros si el proyecto está en otra ruta.
+expression RutaSalidas = "E:\PROYECTOS\Proyecto ML Proinnovate\Outputs\powerbi" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 9c3b5294-0dd8-4573-b49f-fdd02939f371
+
+	annotation PBI_ResultType = Text
+

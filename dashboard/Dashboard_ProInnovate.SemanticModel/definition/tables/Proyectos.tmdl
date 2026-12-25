@@ -1,0 +1,336 @@
+/// Tabla de hechos: un contrato por fila con el corte más reciente.
+table Proyectos
+	lineageTag: 90dadcaf-f98b-4aa7-9684-9abe704be20c
+
+	column Contrato
+		dataType: string
+		lineageTag: d70e3371-e6a9-4367-b601-135efbb82882
+		summarizeBy: none
+		sourceColumn: Contrato
+
+		annotation SummarizationSetBy = Automatic
+
+	column Empresa
+		dataType: string
+		lineageTag: 77f2376a-edd6-4cf4-8998-f3ac08d60000
+		summarizeBy: none
+		sourceColumn: Empresa
+
+		annotation SummarizationSetBy = Automatic
+
+	column Titulo_Proyecto
+		dataType: string
+		lineageTag: 1ef5b6a6-564f-4d05-bdb6-e0ebdd1887e3
+		summarizeBy: none
+		sourceColumn: Titulo_Proyecto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fondo
+		dataType: string
+		lineageTag: aa7aa799-0ccb-478f-9055-39ad8f4c9726
+		summarizeBy: none
+		sourceColumn: Fondo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Concurso
+		dataType: string
+		lineageTag: 09d0305f-b99b-4ca5-bf71-4fa57bbc6843
+		summarizeBy: none
+		sourceColumn: Concurso
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 82859284-6654-4947-8b06-8d41dd9f7bca
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Provincia
+		dataType: string
+		lineageTag: 044055ab-9b95-418b-b128-d345c6cd76c2
+		summarizeBy: none
+		sourceColumn: Provincia
+
+		annotation SummarizationSetBy = Automatic
+
+	column Distrito
+		dataType: string
+		lineageTag: 3216afd4-0749-4ddc-afc2-843e9f6996d5
+		summarizeBy: none
+		sourceColumn: Distrito
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ubigeo
+		dataType: string
+		lineageTag: bd7473c8-c65f-4917-9115-6b51622f4eed
+		summarizeBy: none
+		sourceColumn: Ubigeo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ambito
+		dataType: string
+		lineageTag: a0f4bcd2-570b-4058-9da5-bdb6a3f45c39
+		summarizeBy: none
+		sourceColumn: Ambito
+
+		annotation SummarizationSetBy = Automatic
+
+	column Anio_Proyecto
+		dataType: int64
+		formatString: 0
+		lineageTag: ca9fe43f-a7db-4377-baec-4c52d25bbdc7
+		summarizeBy: none
+		sourceColumn: Anio_Proyecto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fecha_Inicio
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 5626f6c3-27c2-4586-892a-732af1139e06
+		summarizeBy: none
+		sourceColumn: Fecha_Inicio
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Fecha_Fin
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 364f8c77-8e55-470f-9f9d-ffecf2dfe1cb
+		summarizeBy: none
+		sourceColumn: Fecha_Fin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Fecha_Corte
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: c5eb5e61-967e-4890-b505-d1eb961941f4
+		summarizeBy: none
+		sourceColumn: Fecha_Corte
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Duracion_Meses
+		dataType: double
+		formatString: 0
+		lineageTag: 0843ba4d-73ca-4224-96fa-2763fd8724eb
+		summarizeBy: none
+		sourceColumn: Duracion_Meses
+
+		annotation SummarizationSetBy = Automatic
+
+	column Moneda_Original
+		dataType: string
+		lineageTag: 428660d0-2afe-401a-9c6e-ba284427ca61
+		summarizeBy: none
+		sourceColumn: Moneda_Original
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tipo_Cambio
+		dataType: double
+		formatString: 0.000
+		lineageTag: 394aebf6-1e04-496c-9ec2-594b9bf4c229
+		summarizeBy: none
+		sourceColumn: Tipo_Cambio
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monto_Estado
+		dataType: double
+		formatString: "S/ "#,0
+		lineageTag: 6b2ba6eb-1e80-4192-a360-e3cba6d400f7
+		summarizeBy: sum
+		sourceColumn: Monto_Estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column Aporte_Empresa
+		dataType: double
+		formatString: "S/ "#,0
+		lineageTag: 6cfc03e1-85fe-4fea-8ddd-b6a8a18dd5fa
+		summarizeBy: sum
+		sourceColumn: Aporte_Empresa
+
+		annotation SummarizationSetBy = Automatic
+
+	column Aporte_No_Financiero
+		dataType: double
+		formatString: "S/ "#,0
+		lineageTag: df661d7d-5c95-4ebc-ab01-0e525b682467
+		summarizeBy: sum
+		sourceColumn: Aporte_No_Financiero
+
+		annotation SummarizationSetBy = Automatic
+
+	column Aporte_Privado_Total
+		dataType: double
+		formatString: "S/ "#,0
+		lineageTag: a6b780e1-89e8-4119-a3fd-c4893859dd11
+		summarizeBy: sum
+		sourceColumn: Aporte_Privado_Total
+
+		annotation SummarizationSetBy = Automatic
+
+	column Monto_Total_Proyecto
+		dataType: double
+		formatString: "S/ "#,0
+		lineageTag: 9230054f-c6e6-4f05-9255-cb6d67093abd
+		summarizeBy: sum
+		sourceColumn: Monto_Total_Proyecto
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ratio_Apalancamiento_Privado
+		dataType: double
+		formatString: 0.00
+		lineageTag: 68c9e60f-0b49-464a-8260-c92e2216117a
+		summarizeBy: none
+		sourceColumn: Ratio_Apalancamiento_Privado
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ratio_Apalancamiento_Monetario
+		dataType: double
+		formatString: 0.00
+		lineageTag: f6e40f04-52e6-4b0e-94f9-042261720dfd
+		summarizeBy: none
+		sourceColumn: Ratio_Apalancamiento_Monetario
+
+		annotation SummarizationSetBy = Automatic
+
+	column Porcentaje_Aporte_Estado
+		dataType: double
+		formatString: 0.0%
+		lineageTag: ae166982-f4cf-4328-8b8b-3f9f0643fbc2
+		summarizeBy: none
+		sourceColumn: Porcentaje_Aporte_Estado
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cluster_Innovacion
+		dataType: int64
+		formatString: 0
+		lineageTag: b38920b4-e61f-45e5-b32b-7b00a87fde02
+		summarizeBy: none
+		sourceColumn: Cluster_Innovacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Es_Anomalia
+		dataType: int64
+		formatString: 0
+		lineageTag: 80695469-b92a-458d-b6fa-96bc51cfb896
+		summarizeBy: none
+		sourceColumn: Es_Anomalia
+
+		annotation SummarizationSetBy = Automatic
+
+	column Puntaje_Anomalia
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 76ba0c89-3ca0-4068-8ce9-15b171ccf031
+		summarizeBy: none
+		sourceColumn: Puntaje_Anomalia
+
+		annotation SummarizationSetBy = Automatic
+
+	column Motivo_Anomalia
+		dataType: string
+		lineageTag: 23695e82-a282-484f-abb0-0866b2b6e42e
+		summarizeBy: none
+		sourceColumn: Motivo_Anomalia
+
+		annotation SummarizationSetBy = Automatic
+
+	column Desviacion_Monto_Concurso
+		dataType: double
+		formatString: 0.00
+		lineageTag: 9e5e38b3-a0cc-432f-8325-3b08ef8aeedd
+		summarizeBy: none
+		sourceColumn: Desviacion_Monto_Concurso
+
+		annotation SummarizationSetBy = Automatic
+
+	column Aporte_Privado_Estimado
+		dataType: double
+		formatString: "S/ "#,0
+		lineageTag: 8117f65f-c062-4447-adfa-5bf070f08c51
+		summarizeBy: sum
+		sourceColumn: Aporte_Privado_Estimado
+
+		annotation SummarizationSetBy = Automatic
+
+	column Brecha_Aporte_Privado
+		dataType: double
+		formatString: "S/ "#,0
+		lineageTag: daed4c86-a542-4f49-b816-63d3d38fab3c
+		summarizeBy: sum
+		sourceColumn: Brecha_Aporte_Privado
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Etiqueta legible de Es_Anomalia para leyendas y filtros.
+	column Estado_Anomalia = IF ( Proyectos[Es_Anomalia] = 1, "Atípico", "Normal" )
+		dataType: string
+		lineageTag: f51ee7d9-2a15-48bf-900f-fb8903a8ff5e
+		summarizeBy: none
+		sortByColumn: Es_Anomalia
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Indica si la empresa aportó más o menos de lo que estima el modelo XGBoost para su perfil.
+	column Resultado_Estimacion =
+			SWITCH (
+			    TRUE (),
+			    ISBLANK ( Proyectos[Brecha_Aporte_Privado] ), "Sin estimación",
+			    Proyectos[Brecha_Aporte_Privado] > 0, "Sobre lo esperado",
+			    "Bajo lo esperado"
+			)
+		dataType: string
+		lineageTag: 3054f744-c657-41e5-9b1a-3fc3592f901b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Motivo de la anomalía con tildes y mayúscula inicial, para rótulos.
+	column Motivo_Nombre =
+			SWITCH (
+			    Proyectos[Motivo_Anomalia],
+			    "APORTE PRIVADO ATIPICO", "Aporte privado atípico",
+			    "MONTO ATIPICO PARA SU CONCURSO", "Monto atípico para su concurso",
+			    "MONTO DEL ESTADO ATIPICO", "Monto del Estado atípico",
+			    "DURACION ATIPICA", "Duración atípica",
+			    "PROPORCION ESTADO/PRIVADO ATIPICA", "Proporción Estado/privado atípica",
+			    BLANK ()
+			)
+		dataType: string
+		lineageTag: 08c73c8a-14d1-4971-abe5-75f678f86472
+		summarizeBy: none
+
+	partition Proyectos = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(RutaSalidas & "\Proyectos.csv"), [Delimiter = ",", Columns = 32, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"Contrato", type text}, {"Empresa", type text}, {"Titulo_Proyecto", type text}, {"Fondo", type text}, {"Concurso", type text}, {"Region", type text}, {"Provincia", type text}, {"Distrito", type text}, {"Ubigeo", type text}, {"Ambito", type text}, {"Anio_Proyecto", Int64.Type}, {"Fecha_Inicio", type date}, {"Fecha_Fin", type date}, {"Fecha_Corte", type date}, {"Duracion_Meses", type number}, {"Moneda_Original", type text}, {"Tipo_Cambio", type number}, {"Monto_Estado", type number}, {"Aporte_Empresa", type number}, {"Aporte_No_Financiero", type number}, {"Aporte_Privado_Total", type number}, {"Monto_Total_Proyecto", type number}, {"Ratio_Apalancamiento_Privado", type number}, {"Ratio_Apalancamiento_Monetario", type number}, {"Porcentaje_Aporte_Estado", type number}, {"Cluster_Innovacion", Int64.Type}, {"Es_Anomalia", Int64.Type}, {"Puntaje_Anomalia", type number}, {"Motivo_Anomalia", type text}, {"Desviacion_Monto_Concurso", type number}, {"Aporte_Privado_Estimado", type number}, {"Brecha_Aporte_Privado", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

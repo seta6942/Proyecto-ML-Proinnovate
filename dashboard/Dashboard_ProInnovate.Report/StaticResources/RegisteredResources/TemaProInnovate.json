@@ -1,0 +1,434 @@
+{
+  "name": "TemaProInnovate",
+  "dataColors": [
+    "#9C1C3A",
+    "#4A5BA8",
+    "#B07A18",
+    "#8C8790",
+    "#6B6570",
+    "#2F7F6F",
+    "#7A5C9E",
+    "#C9A0AB"
+  ],
+  "foreground": "#1A181C",
+  "foregroundNeutralSecondary": "#5E5A62",
+  "foregroundNeutralTertiary": "#5E5A62",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F6F4F4",
+  "backgroundNeutral": "#D8D3D5",
+  "tableAccent": "#9C1C3A",
+  "maximum": "#5A1022",
+  "center": "#C7798A",
+  "minimum": "#FBF1F3",
+  "textClasses": {
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "Sitka Banner",
+      "color": "#1A181C"
+    },
+    "title": {
+      "fontSize": 13,
+      "fontFace": "Sitka Heading",
+      "color": "#1A181C"
+    },
+    "header": {
+      "fontSize": 10,
+      "fontFace": "Sitka Heading",
+      "color": "#1A181C"
+    },
+    "label": {
+      "fontSize": 9,
+      "fontFace": "Sitka Small",
+      "color": "#5E5A62"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": false
+          }
+        ],
+        "border": [
+          {
+            "show": false
+          }
+        ],
+        "dropShadow": [
+          {
+            "show": false
+          }
+        ],
+        "padding": [
+          {
+            "top": 4,
+            "bottom": 4,
+            "left": 0,
+            "right": 4
+          }
+        ],
+        "title": [
+          {
+            "show": true,
+            "fontColor": {
+              "solid": {
+                "color": "#1A181C"
+              }
+            },
+            "fontSize": 13,
+            "fontFamily": "Sitka Heading",
+            "alignment": "left"
+          }
+        ],
+        "subTitle": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#5E5A62"
+              }
+            },
+            "fontSize": 9,
+            "fontFamily": "Sitka Small"
+          }
+        ],
+        "valueAxis": [
+          {
+            "gridlineColor": {
+              "solid": {
+                "color": "#E3DFE0"
+              }
+            },
+            "gridlineStyle": "solid",
+            "showAxisTitle": false,
+            "labelColor": {
+              "solid": {
+                "color": "#5E5A62"
+              }
+            },
+            "fontSize": 9,
+            "fontFamily": "Sitka Small"
+          }
+        ],
+        "categoryAxis": [
+          {
+            "showAxisTitle": false,
+            "labelColor": {
+              "solid": {
+                "color": "#5E5A62"
+              }
+            },
+            "fontSize": 9,
+            "fontFamily": "Sitka Small",
+            "gridlineShow": false
+          }
+        ],
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#5E5A62"
+              }
+            },
+            "fontSize": 9,
+            "fontFamily": "Sitka Small"
+          }
+        ],
+        "legend": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#5E5A62"
+              }
+            },
+            "fontSize": 9,
+            "fontFamily": "Sitka Small"
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "outspace": [
+          {
+            "color": {
+              "solid": {
+                "color": "#ECE9EA"
+              }
+            },
+            "transparency": 0
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "header": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#5E5A62"
+              }
+            },
+            "textSize": 9,
+            "fontFamily": "Sitka Small"
+          }
+        ],
+        "items": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#1A181C"
+              }
+            },
+            "textSize": 10,
+            "fontFamily": "Sitka Small"
+          }
+        ],
+        "dropdown": [
+          {
+            "accentBarShow": false,
+            "borderRadius": 2
+          }
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "grid": [
+          {
+            "gridVertical": false,
+            "gridHorizontal": true,
+            "gridHorizontalColor": {
+              "solid": {
+                "color": "#E3DFE0"
+              }
+            },
+            "gridHorizontalWeight": 1,
+            "outlineColor": {
+              "solid": {
+                "color": "#E3DFE0"
+              }
+            },
+            "outlineWeight": 1,
+            "rowPadding": 4
+          }
+        ],
+        "columnHeaders": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#1A181C"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "outline": "BottomOnly",
+            "outlineColor": {
+              "solid": {
+                "color": "#5E5A62"
+              }
+            },
+            "fontFamily": "Sitka Heading",
+            "fontSize": 10
+          }
+        ],
+        "values": [
+          {
+            "fontColorPrimary": {
+              "solid": {
+                "color": "#1A181C"
+              }
+            },
+            "backColorPrimary": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "fontColorSecondary": {
+              "solid": {
+                "color": "#1A181C"
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "outline": "None",
+            "fontFamily": "Sitka Small",
+            "fontSize": 10
+          }
+        ],
+        "total": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#1A181C"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#F6F4F4"
+              }
+            },
+            "outline": "TopOnly",
+            "outlineColor": {
+              "solid": {
+                "color": "#5E5A62"
+              }
+            },
+            "fontFamily": "Sitka Heading",
+            "fontSize": 10
+          }
+        ]
+      }
+    },
+    "pivotTable": {
+      "*": {
+        "grid": [
+          {
+            "gridVertical": false,
+            "gridHorizontal": true,
+            "gridHorizontalColor": {
+              "solid": {
+                "color": "#E3DFE0"
+              }
+            },
+            "gridHorizontalWeight": 1,
+            "outlineColor": {
+              "solid": {
+                "color": "#E3DFE0"
+              }
+            },
+            "outlineWeight": 1,
+            "rowPadding": 4
+          }
+        ],
+        "columnHeaders": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#1A181C"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "outline": "BottomOnly",
+            "outlineColor": {
+              "solid": {
+                "color": "#5E5A62"
+              }
+            },
+            "fontFamily": "Sitka Heading",
+            "fontSize": 10
+          }
+        ],
+        "rowHeaders": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#1A181C"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "outline": "None",
+            "fontFamily": "Sitka Small",
+            "fontSize": 9
+          }
+        ],
+        "values": [
+          {
+            "fontColorPrimary": {
+              "solid": {
+                "color": "#1A181C"
+              }
+            },
+            "backColorPrimary": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "fontColorSecondary": {
+              "solid": {
+                "color": "#1A181C"
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "outline": "None",
+            "fontFamily": "Sitka Small",
+            "fontSize": 10
+          }
+        ],
+        "rowTotal": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#1A181C"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#F6F4F4"
+              }
+            },
+            "outline": "TopOnly",
+            "outlineColor": {
+              "solid": {
+                "color": "#5E5A62"
+              }
+            },
+            "fontFamily": "Sitka Heading",
+            "fontSize": 10
+          }
+        ],
+        "columnTotal": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#1A181C"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#F6F4F4"
+              }
+            },
+            "outline": "TopOnly",
+            "outlineColor": {
+              "solid": {
+                "color": "#5E5A62"
+              }
+            },
+            "fontFamily": "Sitka Heading",
+            "fontSize": 10
+          }
+        ]
+      }
+    }
+  }
+}

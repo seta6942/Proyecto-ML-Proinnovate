@@ -1,0 +1,85 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY26SU12",
+      "reportVersionAtImport": {
+        "visual": "2.16.0",
+        "report": "3.5.0",
+        "page": "2.4.0"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "TemaProInnovate.json",
+      "reportVersionAtImport": {
+        "visual": "2.16.0",
+        "report": "3.5.0",
+        "page": "2.4.0"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY26SU12",
+          "path": "BaseThemes/CY26SU12.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "TemaProInnovate.json",
+          "path": "TemaProInnovate.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "importancia_variables_xgboost.png",
+          "path": "importancia_variables_xgboost.png",
+          "type": "Image"
+        },
+        {
+          "name": "fondo_financiamiento.png",
+          "path": "fondo_financiamiento.png",
+          "type": "Image"
+        },
+        {
+          "name": "fondo_descentralizacion.png",
+          "path": "fondo_descentralizacion.png",
+          "type": "Image"
+        },
+        {
+          "name": "fondo_sectores.png",
+          "path": "fondo_sectores.png",
+          "type": "Image"
+        },
+        {
+          "name": "fondo_atipicos.png",
+          "path": "fondo_atipicos.png",
+          "type": "Image"
+        },
+        {
+          "name": "fondo_capacidad.png",
+          "path": "fondo_capacidad.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  }
+}

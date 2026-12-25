@@ -1,0 +1,104 @@
+/// Departamentos con su macrorregión y coordenadas de la capital.
+table Dim_Region
+	lineageTag: a6d00f6d-b163-451c-b0ea-348ebf918f29
+
+	column Region
+		dataType: string
+		lineageTag: b96e5d2c-69e5-4a2f-92de-9e19a25a42ba
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Macrorregion
+		dataType: string
+		lineageTag: 3e0403b6-1982-4d0c-875e-b385b2aac4bf
+		summarizeBy: none
+		sourceColumn: Macrorregion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitud
+		dataType: double
+		formatString: 0.0000
+		lineageTag: d046760a-a65c-43b7-9ed1-ddf221086144
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitud
+
+		annotation SummarizationSetBy = Automatic
+
+	column Longitud
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 8a0c9f82-0af5-4951-b915-40abae0751fc
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitud
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Nombre del departamento con tildes, para rótulos y tablas.
+	column Departamento =
+			SWITCH (
+			    Dim_Region[Region],
+			    "AMAZONAS", "Amazonas",
+			    "ANCASH", "Áncash",
+			    "APURIMAC", "Apurímac",
+			    "AREQUIPA", "Arequipa",
+			    "AYACUCHO", "Ayacucho",
+			    "CAJAMARCA", "Cajamarca",
+			    "CALLAO", "Callao",
+			    "CUSCO", "Cusco",
+			    "HUANCAVELICA", "Huancavelica",
+			    "HUANUCO", "Huánuco",
+			    "ICA", "Ica",
+			    "JUNIN", "Junín",
+			    "LA LIBERTAD", "La Libertad",
+			    "LAMBAYEQUE", "Lambayeque",
+			    "LIMA", "Lima",
+			    "LORETO", "Loreto",
+			    "MADRE DE DIOS", "Madre de Dios",
+			    "MOQUEGUA", "Moquegua",
+			    "PASCO", "Pasco",
+			    "PIURA", "Piura",
+			    "PUNO", "Puno",
+			    "SAN MARTIN", "San Martín",
+			    "TACNA", "Tacna",
+			    "TUMBES", "Tumbes",
+			    "UCAYALI", "Ucayali",
+			    "NO DETERMINADO", "No determinado",
+			    Dim_Region[Region]
+			)
+		dataType: string
+		lineageTag: c186ace5-d9ec-4b24-8173-cc1ba10a960f
+		summarizeBy: none
+
+	/// Nombre de la macrorregión con mayúscula inicial, para rótulos y segmentadores.
+	column Macrorregion_Nombre =
+			SWITCH (
+			    Dim_Region[Macrorregion],
+			    "LIMA Y CALLAO", "Lima y Callao",
+			    "NORTE", "Norte",
+			    "SUR", "Sur",
+			    "CENTRO", "Centro",
+			    "ORIENTE", "Oriente",
+			    "NO DETERMINADO", "No determinado",
+			    Dim_Region[Macrorregion]
+			)
+		dataType: string
+		lineageTag: 4d7ee1e5-5c8d-4d97-b025-91f39986443b
+		summarizeBy: none
+
+	partition Dim_Region = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(RutaSalidas & "\Dim_Region.csv"), [Delimiter = ",", Columns = 4, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"Region", type text}, {"Macrorregion", type text}, {"Latitud", type number}, {"Longitud", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

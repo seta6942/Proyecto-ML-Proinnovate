@@ -6,3 +6,6 @@ __pycache__/
 
 .DS_Store
 Thumbs.db
+
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

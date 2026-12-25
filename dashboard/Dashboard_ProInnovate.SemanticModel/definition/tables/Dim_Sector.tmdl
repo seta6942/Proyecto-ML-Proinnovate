@@ -1,0 +1,67 @@
+/// Clústeres de títulos con el sector tecnológico y sus términos principales.
+table Dim_Sector
+	lineageTag: d34fd0fb-1bab-4cb0-9842-37ba7db984cc
+
+	column Cluster_Innovacion
+		dataType: int64
+		formatString: 0
+		lineageTag: a1d0c81f-b7a5-42e7-a534-2cf82a3a3062
+		summarizeBy: none
+		sourceColumn: Cluster_Innovacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sector_Tecnologico
+		dataType: string
+		lineageTag: 70610fe0-d998-45b5-a98a-778dc61b4c54
+		summarizeBy: none
+		sourceColumn: Sector_Tecnologico
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cluster_Terminos
+		dataType: string
+		lineageTag: 312f11ee-a8f8-4a2d-8669-6597582e09db
+		summarizeBy: none
+		sourceColumn: Cluster_Terminos
+
+		annotation SummarizationSetBy = Automatic
+
+	column Terminos_Principales
+		dataType: string
+		lineageTag: 550867bf-3d36-4787-92f2-f0094e6a572e
+		summarizeBy: none
+		sourceColumn: Terminos_Principales
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Nombre del sector con tildes y mayúscula inicial, para rótulos y segmentadores.
+	column Sector_Nombre =
+			SWITCH (
+			    Dim_Sector[Sector_Tecnologico],
+			    "CERTIFICACION Y CALIDAD", "Certificación y calidad",
+			    "TRANSFERENCIA Y FORMACION", "Transferencia y formación",
+			    "TRANSFORMACION DIGITAL", "Transformación digital",
+			    "MANUFACTURA Y PROCESOS", "Manufactura y procesos",
+			    "MARKETING Y GESTION COMERCIAL", "Marketing y gestión comercial",
+			    "MULTISECTORIAL", "Multisectorial",
+			    "PROTOTIPADO Y VALIDACION", "Prototipado y validación",
+			    "SIN CLASIFICAR", "Sin clasificar",
+			    Dim_Sector[Sector_Tecnologico]
+			)
+		dataType: string
+		lineageTag: 1eacea75-2dc7-4c35-a4ef-c6ad5b68024f
+		summarizeBy: none
+
+	partition Dim_Sector = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(RutaSalidas & "\Dim_Sector.csv"), [Delimiter = ",", Columns = 4, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"Cluster_Innovacion", Int64.Type}, {"Sector_Tecnologico", type text}, {"Cluster_Terminos", type text}, {"Terminos_Principales", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

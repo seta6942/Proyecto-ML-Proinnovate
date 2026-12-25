@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Dashboard_ProInnovate"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4eb58fc3-e89d-579f-8866-cdb1c66eca87"
+  }
+}

@@ -1,0 +1,747 @@
+/// Tabla sin datos que agrupa las medidas del dashboard.
+table _Medidas
+	lineageTag: d890ce30-5f4a-4c23-9e79-ba77e1af169c
+
+	/// Subvención entregada por el Estado (recursos no reembolsables), en soles.
+	measure 'Monto Estado' = SUM ( Proyectos[Monto_Estado] )
+		formatString: "S/ "#,0
+		displayFolder: 1. Montos base
+		lineageTag: 439a4f7a-6c10-4090-9611-babe4e719025
+
+	/// Contrapartida de las empresas: aporte monetario más aporte no monetario.
+	measure 'Aporte Privado' = SUM ( Proyectos[Aporte_Privado_Total] )
+		formatString: "S/ "#,0
+		displayFolder: 1. Montos base
+		lineageTag: 0b42835c-50b7-4b22-a594-dfbae0591c46
+
+	/// Parte del aporte privado entregada en efectivo.
+	measure 'Aporte Monetario' = SUM ( Proyectos[Aporte_Empresa] )
+		formatString: "S/ "#,0
+		displayFolder: 1. Montos base
+		lineageTag: 1a8f9334-5e56-4934-8075-915bc25e8aad
+
+	measure 'Monto Total' = SUM ( Proyectos[Monto_Total_Proyecto] )
+		formatString: "S/ "#,0
+		displayFolder: 1. Montos base
+		lineageTag: ad8b10dc-4adf-4b82-919c-5d4d2e5749d7
+
+	measure Proyectos = COUNTROWS ( Proyectos )
+		formatString: #,0
+		displayFolder: 1. Montos base
+		lineageTag: 239749f8-57ba-4256-b415-6b80b96e87df
+
+	measure 'Ticket Promedio Estado' = DIVIDE ( [Monto Estado], [Proyectos] )
+		formatString: "S/ "#,0
+		displayFolder: 1. Montos base
+		lineageTag: 5c3b3861-819c-4a81-b624-235a26aad6c0
+
+	/// Soles de aporte privado por cada sol del Estado. Es un cociente de sumas para que cada proyecto pese según su monto.
+	measure 'Ratio Apalancamiento Privado' = DIVIDE ( [Aporte Privado], [Monto Estado] )
+		formatString: 0.00
+		displayFolder: 2. Apalancamiento
+		lineageTag: 3a8a0e02-b00c-49ca-9dbd-5f9216aad562
+
+	/// Soles de aporte en efectivo por cada sol del Estado.
+	measure 'Ratio Apalancamiento Monetario' = DIVIDE ( [Aporte Monetario], [Monto Estado] )
+		formatString: 0.00
+		displayFolder: 2. Apalancamiento
+		lineageTag: fe7c9c87-adf5-44fd-aa11-23daab13b8d5
+
+	measure '% Aporte Estado' = DIVIDE ( [Monto Estado], [Monto Total] )
+		formatString: 0.0%
+		displayFolder: 2. Apalancamiento
+		lineageTag: c52b7ad2-edde-4b92-a89e-d5eb97116eac
+
+	measure 'Monto Estado Regiones' = CALCULATE ( [Monto Estado], Proyectos[Ambito] = "REGIONES" )
+		formatString: "S/ "#,0
+		displayFolder: 3. Descentralización
+		lineageTag: 15957c3a-6742-4e2a-ac08-c219ba0c923b
+
+	/// Proporción del monto del Estado que va a regiones fuera de Lima Metropolitana y Callao. Excluye los proyectos sin región.
+	measure '% Fondos Fuera de Lima' =
+			DIVIDE (
+			    [Monto Estado Regiones],
+			    CALCULATE ( [Monto Estado], Proyectos[Ambito] <> "NO DETERMINADO" )
+			)
+		formatString: 0.0%
+		displayFolder: 3. Descentralización
+		lineageTag: a55a7324-67f8-4b80-8481-2f155a001ebf
+
+	measure 'Participación Región' = DIVIDE ( [Monto Estado], CALCULATE ( [Monto Estado], ALL ( Dim_Region ) ) )
+		formatString: 0.0%
+		displayFolder: 3. Descentralización
+		lineageTag: 8ccacb5c-4370-4fd0-9ec0-776874c4f713
+
+	measure 'Ranking Región' =
+			IF (
+			    HASONEVALUE ( Dim_Region[Region] ),
+			    RANKX ( ALLSELECTED ( Dim_Region ), [Monto Estado], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: 3. Descentralización
+		lineageTag: f2ffb932-056b-40cb-8bd0-72dce51d4b0e
+
+	/// Índice de Herfindahl-Hirschman: suma de los cuadrados de la participación de cada región. Vale 1 si todo va a una región y 0.04 si se reparte por igual entre 25.
+	measure 'Índice Concentración HHI' =
+			SUMX (
+			    VALUES ( Dim_Region[Region] ),
+			    VAR Participacion =
+			        DIVIDE ( [Monto Estado], CALCULATE ( [Monto Estado], ALL ( Dim_Region ) ) )
+			    RETURN
+			        Participacion * Participacion
+			)
+		formatString: 0.000
+		displayFolder: 3. Descentralización
+		lineageTag: 3d8b0346-c9f4-4de0-b1c7-7d43f539b427
+
+	measure 'Sector Dominante' =
+			VAR SectorTop =
+			    TOPN ( 1, VALUES ( Dim_Sector[Sector_Tecnologico] ), [Monto Estado], DESC )
+			RETURN
+			    CONCATENATEX ( SectorTop, Dim_Sector[Sector_Tecnologico], ", " )
+		displayFolder: 3. Descentralización
+		lineageTag: bb8f38ec-0a55-4f56-add9-a9d691df7a1d
+
+	measure 'Monto Estado Año Anterior' = CALCULATE ( [Monto Estado], SAMEPERIODLASTYEAR ( Calendario[Fecha] ) )
+		formatString: "S/ "#,0
+		displayFolder: 4. Evolución
+		lineageTag: 7fb57f24-25f5-467a-9bab-6224644d7c76
+
+	measure 'Variación Interanual Monto Estado' =
+			VAR MontoActual = [Monto Estado]
+			VAR MontoAnterior = [Monto Estado Año Anterior]
+			RETURN
+			    IF ( NOT ISBLANK ( MontoAnterior ), DIVIDE ( MontoActual - MontoAnterior, MontoAnterior ) )
+		formatString: 0.0%
+		displayFolder: 4. Evolución
+		lineageTag: 7cf6c753-6f76-480d-93f8-a7bbf2beff4f
+
+	measure 'Monto Estado Acumulado' =
+			CALCULATE (
+			    [Monto Estado],
+			    FILTER ( ALL ( Calendario[Fecha] ), Calendario[Fecha] <= MAX ( Calendario[Fecha] ) )
+			)
+		formatString: "S/ "#,0
+		displayFolder: 4. Evolución
+		lineageTag: 2d8676d3-a5f3-4268-80d6-4679a22cdeb9
+
+	measure 'Ratio Apalancamiento Acumulado' =
+			DIVIDE (
+			    CALCULATE ( [Aporte Privado], FILTER ( ALL ( Calendario[Fecha] ), Calendario[Fecha] <= MAX ( Calendario[Fecha] ) ) ),
+			    [Monto Estado Acumulado]
+			)
+		formatString: 0.00
+		displayFolder: 4. Evolución
+		lineageTag: c6068da4-2c4e-4d05-9a20-56ac003901b2
+
+	/// Proyectos que Isolation Forest marcó como presupuestos atípicos. Es una lista para revisar, no una irregularidad.
+	measure 'Proyectos Atípicos' = CALCULATE ( [Proyectos], Proyectos[Es_Anomalia] = 1 )
+		formatString: #,0
+		displayFolder: 5. Presupuestos atípicos
+		lineageTag: a78a58db-4cc6-40ea-aa06-d5cf00492d1f
+
+	measure '% Proyectos Atípicos' = DIVIDE ( [Proyectos Atípicos], [Proyectos] )
+		formatString: 0.0%
+		displayFolder: 5. Presupuestos atípicos
+		lineageTag: 9a7fd300-90b5-41f6-8597-7b83324e5870
+
+	measure 'Monto Estado en Atípicos' = CALCULATE ( [Monto Estado], Proyectos[Es_Anomalia] = 1 )
+		formatString: "S/ "#,0
+		displayFolder: 5. Presupuestos atípicos
+		lineageTag: e9bf6131-6acf-4be4-b2fd-85e14f623733
+
+	measure '% Monto en Atípicos' = DIVIDE ( [Monto Estado en Atípicos], [Monto Estado] )
+		formatString: 0.0%
+		displayFolder: 5. Presupuestos atípicos
+		lineageTag: 62ca14a0-904b-416c-b2cf-4fb0e245a7d2
+
+	/// Suma de las predicciones fuera de muestra. El modelo estima la mediana, así que la suma queda por debajo del aporte real.
+	measure 'Aporte Privado Estimado' = SUM ( Proyectos[Aporte_Privado_Estimado] )
+		formatString: "S/ "#,0
+		displayFolder: 6. Capacidad de inversión
+		lineageTag: b557540e-3806-4a44-a4ed-e8d389941aa3
+
+	measure 'Proyectos con Estimación' = CALCULATE ( [Proyectos], NOT ISBLANK ( Proyectos[Aporte_Privado_Estimado] ) )
+		formatString: #,0
+		displayFolder: 6. Capacidad de inversión
+		lineageTag: 314756f7-becf-49f5-83f4-2fc3eea74190
+
+	/// Proporción de proyectos cuyo aporte privado real supera la estimación del modelo para su perfil.
+	measure '% Sobre lo Esperado' =
+			DIVIDE (
+			    CALCULATE ( [Proyectos], Proyectos[Brecha_Aporte_Privado] > 0 ),
+			    [Proyectos con Estimación]
+			)
+		formatString: 0.0%
+		displayFolder: 6. Capacidad de inversión
+		lineageTag: b1bef5cc-1f11-4b07-968d-0f7e420ab008
+
+	measure 'Brecha Mediana' =
+			MEDIANX (
+			    FILTER ( Proyectos, NOT ISBLANK ( Proyectos[Brecha_Aporte_Privado] ) ),
+			    Proyectos[Brecha_Aporte_Privado]
+			)
+		formatString: "S/ "#,0
+		displayFolder: 6. Capacidad de inversión
+		lineageTag: 3c1636e2-729f-4fa2-af44-4c718846c8d5
+
+	/// Parte del costo total de los proyectos que cubren las empresas, con aporte monetario y no monetario.
+	measure '% Aporte Privado' = DIVIDE ( [Aporte Privado], [Monto Total] )
+		formatString: 0.0%
+		displayFolder: 2. Apalancamiento
+		lineageTag: acd27eab-704c-4711-8b95-7212f67b1da1
+
+	/// Monto del Estado en millones de soles, para indicadores y tablas con muchas columnas.
+	measure 'Monto Estado (millones)' = DIVIDE ( [Monto Estado], 1000000 )
+		formatString: #,0.0
+		displayFolder: 7. Indicadores
+		lineageTag: 0e375498-e3a3-4b02-a5e0-5a7be40e01ec
+
+	/// Aporte privado en millones de soles, para indicadores y tablas con muchas columnas.
+	measure 'Aporte Privado (millones)' = DIVIDE ( [Aporte Privado], 1000000 )
+		formatString: #,0.0
+		displayFolder: 7. Indicadores
+		lineageTag: 6c0b3c52-dec6-43fa-88e0-84334dc24f4c
+
+	/// Diferencia, en puntos porcentuales, entre la parte de proyectos sobre lo esperado del grupo y la del programa con los filtros aplicados.
+	measure 'Desvío Sobre lo Esperado' = ( [% Sobre lo Esperado] - CALCULATE ( [% Sobre lo Esperado], ALLSELECTED () ) ) * 100
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 6. Capacidad de inversión
+		lineageTag: ec812a76-7182-4c5a-b777-223f4e987fa2
+
+	/// Columna de la página de financiamiento: parte del costo que puso el Estado y parte que pusieron las empresas.
+	measure 'Columna Financiamiento' =
+			VAR P = [% Aporte Estado]
+			VAR H1 = ROUND ( 720 * P, 0 )
+			VAR H2 = 720 - H1
+			VAR Cab = 84
+			VAR Linea = "font-family='Sitka Text' font-size='17' fill='white'"
+			VAR Corta = "font-family='Sitka Text' font-size='15' fill='white'"
+			VAR Pct1 = FORMAT ( P * 100, "0.0" )
+			VAR Pct2 = FORMAT ( ( 1 - P ) * 100, "0.0" )
+			VAR Monto1 = "S/ " & FORMAT ( DIVIDE ( [Monto Estado], 1000000 ), "#,0.0" ) & " millones"
+			VAR Monto2 = "S/ " & FORMAT ( DIVIDE ( [Aporte Privado], 1000000 ), "#,0.0" ) & " millones"
+			VAR Completa1 = MIN ( 120, INT ( ( H1 - Cab - 76 ) / 0.7 ) )
+			VAR Media1 = MIN ( 120, INT ( ( H1 - Cab - 46 ) / 0.7 ) )
+			VAR Completa2 = MIN ( 100, INT ( ( H2 - 90 ) / 0.7 ) )
+			VAR Media2 = MIN ( 100, INT ( ( H2 - 64 ) / 0.7 ) )
+			VAR Grupo1 =
+			    SWITCH (
+			        TRUE (),
+			        Completa1 >= 40,
+			            "<text x='22' y='" & H1 - 76 & "' font-family='Sitka Banner' font-size='" & Completa1 & "' fill='white'>" & Pct1
+			                & "<tspan font-size='" & ROUND ( Completa1 * 0.42, 0 ) & "' dx='6'>%25</tspan></text>"
+			                & "<text x='28' y='" & H1 - 44 & "' " & Linea & ">del costo lo puso el Estado</text>"
+			                & "<text x='28' y='" & H1 - 18 & "' " & Linea & " font-weight='600'>" & Monto1 & "</text>",
+			        Media1 >= 30,
+			            "<text x='22' y='" & H1 - 46 & "' font-family='Sitka Banner' font-size='" & Media1 & "' fill='white'>" & Pct1
+			                & "<tspan font-size='" & ROUND ( Media1 * 0.42, 0 ) & "' dx='6'>%25</tspan></text>"
+			                & "<text x='28' y='" & H1 - 18 & "' " & Corta & ">del costo lo puso el Estado, " & Monto1 & "</text>",
+			        H1 - Cab >= 26,
+			            "<text x='28' y='" & H1 - 12 & "' " & Corta & ">" & Pct1 & "%25 del costo lo puso el Estado</text>",
+			        ""
+			    )
+			VAR Grupo2 =
+			    SWITCH (
+			        TRUE (),
+			        Completa2 >= 40,
+			            VAR B = H1 + 20 + ROUND ( Completa2 * 0.7, 0 )
+			            RETURN
+			                "<text x='22' y='" & B & "' font-family='Sitka Banner' font-size='" & Completa2 & "' fill='white'>" & Pct2
+			                    & "<tspan font-size='" & ROUND ( Completa2 * 0.42, 0 ) & "' dx='6'>%25</tspan></text>"
+			                    & "<text x='28' y='" & B + 32 & "' " & Linea & ">lo pusieron las empresas</text>"
+			                    & "<text x='28' y='" & B + 58 & "' " & Linea & " font-weight='600'>" & Monto2 & "</text>",
+			        Media2 >= 30,
+			            VAR B = H1 + 20 + ROUND ( Media2 * 0.7, 0 )
+			            RETURN
+			                "<text x='22' y='" & B & "' font-family='Sitka Banner' font-size='" & Media2 & "' fill='white'>" & Pct2
+			                    & "<tspan font-size='" & ROUND ( Media2 * 0.42, 0 ) & "' dx='6'>%25</tspan></text>"
+			                    & "<text x='28' y='" & B + 32 & "' " & Corta & ">lo pusieron las empresas, " & Monto2 & "</text>",
+			        H2 >= 32,
+			            "<text x='28' y='" & H1 + 24 & "' " & Corta & ">" & Pct2 & "%25 lo pusieron las empresas</text>",
+			        ""
+			    )
+			RETURN
+			    IF (
+			        ISBLANK ( P ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' style='font-variant-numeric:lining-nums tabular-nums' width='360' height='720' viewBox='0 0 360 720'>"
+			            & "<rect width='360' height='720' fill='rgb(71,65,75)'/>"
+			            & "<text x='28' y='38' font-family='Sitka Small' font-size='12' fill='white' fill-opacity='0.8'>Fondos de innovación de ProInnóvate</text>"
+			            & "<text x='28' y='360' font-family='Sitka Text' font-size='15' fill='white'>Ningún proyecto cumple estos filtros.</text>"
+			            & "<text x='28' y='384' font-family='Sitka Text' font-size='15' fill='white'>Quite alguno para ver datos.</text></svg>",
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' style='font-variant-numeric:lining-nums tabular-nums' width='360' height='720' viewBox='0 0 360 720'>"
+			            & "<rect width='360' height='" & H1 & "' fill='rgb(142,26,53)'/>"
+			            & "<rect y='" & H1 & "' width='360' height='" & H2 & "' fill='rgb(44,61,120)'/>"
+			            & "<rect y='" & H1 - 1 & "' width='360' height='2' fill='white'/>"
+			            & "<text x='28' y='38' font-family='Sitka Small' font-size='12' fill='white' fill-opacity='0.8'>Fondos de innovación de ProInnóvate</text>"
+			            & "<text x='28' y='64' font-family='Sitka Text' font-size='14' fill='white' fill-opacity='0.8'>" & "Costo total de los proyectos: " & "S/ " & FORMAT ( DIVIDE ( [Monto Total], 1000000 ), "#,0.0" ) & " millones" & "</text>"
+			            & Grupo1 & Grupo2 & "</svg>"
+			    )
+		displayFolder: 8. Gráficos SVG
+		dataCategory: ImageUrl
+
+	/// Texto alternativo de la columna de financiamiento.
+	measure 'Texto Columna Financiamiento' =
+			VAR P = [% Aporte Estado]
+			RETURN
+			    IF (
+			        ISBLANK ( P ),
+			        "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.",
+			        FORMAT ( P * 100, "0.0" ) & "% del costo lo puso el Estado (" & "S/ " & FORMAT ( DIVIDE ( [Monto Estado], 1000000 ), "#,0.0" ) & " millones" & ") y "
+			            & FORMAT ( ( 1 - P ) * 100, "0.0" ) & "% lo pusieron las empresas (" & "S/ " & FORMAT ( DIVIDE ( [Aporte Privado], 1000000 ), "#,0.0" ) & " millones" & ")."
+			    )
+		displayFolder: 9. Textos
+
+	/// Dos frases de la página de financiamiento, separadas por una barra vertical.
+	measure 'Frases Financiamiento' =
+			VAR N = [Proyectos]
+			VAR Desde = MIN ( Proyectos[Anio_Proyecto] )
+			VAR Hasta = MAX ( Proyectos[Anio_Proyecto] )
+			VAR Periodo = IF ( Desde = Hasta, " en " & Desde, " entre " & Desde & " y " & Hasta )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( N ),
+			        FORMAT ( N, "#,0" ) & IF ( N = 1, " proyecto", " proyectos" ) & " de innovación" & Periodo & "."
+			            & "|Por cada sol del Estado, las empresas pusieron " & ROUND ( [Ratio Apalancamiento Privado] * 100, 0 ) & " céntimos."
+			    )
+		displayFolder: 9. Textos
+
+	/// Nombre de la página de financiamiento y sus dos frases, en SVG.
+	measure 'Titular Financiamiento' =
+			VAR F = SUBSTITUTE ( [Frases Financiamiento], "%", "%25" )
+			VAR Tinta = "font-family='Sitka Text' font-size='15' fill='rgb(70,66,72)'"
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' style='font-variant-numeric:lining-nums tabular-nums' width='470' height='100' viewBox='0 0 470 100'>"
+			        & "<text x='0' y='34' font-family='Sitka Display' font-size='32' fill='rgb(26,24,28)'>Financiamiento</text>"
+			        & IF (
+			            ISBLANK ( F ),
+			            "<text x='0' y='66' " & Tinta & ">Ningún proyecto cumple estos filtros. Quite alguno para ver datos.</text>",
+			            "<text x='0' y='66' " & Tinta & ">" & PATHITEM ( F, 1 ) & "</text>"
+			                & "<text x='0' y='90' " & Tinta & ">" & PATHITEM ( F, 2 ) & "</text>"
+			        )
+			        & "</svg>"
+		displayFolder: 8. Gráficos SVG
+		dataCategory: ImageUrl
+
+	/// Texto alternativo del titular de la página de financiamiento.
+	measure 'Texto Titular Financiamiento' =
+			VAR F = [Frases Financiamiento]
+			RETURN
+			    "Financiamiento. " & IF ( ISBLANK ( F ), "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.", SUBSTITUTE ( F, "|", " " ) )
+		displayFolder: 9. Textos
+
+	/// Nombre de la página descentralización y su línea de contexto, en SVG.
+	measure 'Titular Descentralización' =
+			VAR Tinta = "font-family='Sitka Text' font-size='15' fill='rgb(70,66,72)'"
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' style='font-variant-numeric:lining-nums tabular-nums' width='820' height='72' viewBox='0 0 820 72'>"
+			        & "<text x='0' y='34' font-family='Sitka Display' font-size='32' fill='rgb(26,24,28)'>Descentralización</text>"
+			        & "<text x='0' y='62' " & Tinta & ">" & IF ( ISBLANK ( [Proyectos] ), "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.", "Monto del Estado según el departamento donde se ejecutó cada proyecto." ) & "</text>"
+			        & "</svg>"
+		displayFolder: 8. Gráficos SVG
+		dataCategory: ImageUrl
+
+	/// Texto alternativo del titular de la página descentralización.
+	measure 'Texto Titular Descentralización' = "Descentralización. " & IF ( ISBLANK ( [Proyectos] ), "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.", "Monto del Estado según el departamento donde se ejecutó cada proyecto." )
+		displayFolder: 9. Textos
+
+	/// Nombre de la página sectores tecnológicos y su línea de contexto, en SVG.
+	measure 'Titular Sectores' =
+			VAR Tinta = "font-family='Sitka Text' font-size='15' fill='rgb(70,66,72)'"
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' style='font-variant-numeric:lining-nums tabular-nums' width='820' height='72' viewBox='0 0 820 72'>"
+			        & "<text x='0' y='34' font-family='Sitka Display' font-size='32' fill='rgb(26,24,28)'>Sectores tecnológicos</text>"
+			        & "<text x='0' y='62' " & Tinta & ">" & IF ( ISBLANK ( [Proyectos] ), "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.", "Sectores formados con K-Means a partir del título de cada proyecto." ) & "</text>"
+			        & "</svg>"
+		displayFolder: 8. Gráficos SVG
+		dataCategory: ImageUrl
+
+	/// Texto alternativo del titular de la página sectores tecnológicos.
+	measure 'Texto Titular Sectores' = "Sectores tecnológicos. " & IF ( ISBLANK ( [Proyectos] ), "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.", "Sectores formados con K-Means a partir del título de cada proyecto." )
+		displayFolder: 9. Textos
+
+	/// Nombre de la página presupuestos atípicos y su línea de contexto, en SVG.
+	measure 'Titular Atípicos' =
+			VAR Tinta = "font-family='Sitka Text' font-size='15' fill='rgb(70,66,72)'"
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' style='font-variant-numeric:lining-nums tabular-nums' width='820' height='72' viewBox='0 0 820 72'>"
+			        & "<text x='0' y='34' font-family='Sitka Display' font-size='32' fill='rgb(26,24,28)'>Presupuestos atípicos</text>"
+			        & "<text x='0' y='62' " & Tinta & ">" & IF ( ISBLANK ( [Proyectos] ), "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.", "Marcados por Isolation Forest. Figurar aquí no prueba una irregularidad." ) & "</text>"
+			        & "</svg>"
+		displayFolder: 8. Gráficos SVG
+		dataCategory: ImageUrl
+
+	/// Texto alternativo del titular de la página presupuestos atípicos.
+	measure 'Texto Titular Atípicos' = "Presupuestos atípicos. " & IF ( ISBLANK ( [Proyectos] ), "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.", "Marcados por Isolation Forest. Figurar aquí no prueba una irregularidad." )
+		displayFolder: 9. Textos
+
+	/// Nombre de la página capacidad de inversión y su línea de contexto, en SVG.
+	measure 'Titular Capacidad' =
+			VAR Tinta = "font-family='Sitka Text' font-size='15' fill='rgb(70,66,72)'"
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' style='font-variant-numeric:lining-nums tabular-nums' width='820' height='72' viewBox='0 0 820 72'>"
+			        & "<text x='0' y='34' font-family='Sitka Display' font-size='32' fill='rgb(26,24,28)'>Capacidad de inversión</text>"
+			        & "<text x='0' y='62' " & Tinta & ">" & IF ( ISBLANK ( [Proyectos] ), "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.", "XGBoost estima cuánto aportaría cada empresa según el perfil de su proyecto." ) & "</text>"
+			        & "</svg>"
+		displayFolder: 8. Gráficos SVG
+		dataCategory: ImageUrl
+
+	/// Texto alternativo del titular de la página capacidad de inversión.
+	measure 'Texto Titular Capacidad' = "Capacidad de inversión. " & IF ( ISBLANK ( [Proyectos] ), "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.", "XGBoost estima cuánto aportaría cada empresa según el perfil de su proyecto." )
+		displayFolder: 9. Textos
+
+	/// Pilas de monedas por año de inicio. Cada moneda vale S/ 10 millones; abajo, el Estado, y encima, las empresas.
+	measure 'Pilas Año' =
+			VAR Unidad = 10
+			VAR Anios =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( Calendario[Anio] ), "E", [Monto Estado (millones)], "P", [Aporte Privado (millones)] ),
+			        NOT ISBLANK ( Calendario[Anio] ) && [E] + [P] > 0
+			    )
+			VAR Primero = MINX ( Anios, Calendario[Anio] )
+			VAR Cuantos = MAXX ( Anios, Calendario[Anio] ) - Primero + 1
+			VAR Paso = MIN ( 44, INT ( 848 / MAX ( Cuantos, 1 ) ) )
+			VAR Piso = 212
+			VAR Mayor = MAXX ( Anios, ROUND ( [E] / Unidad, 0 ) + ROUND ( [P] / Unidad, 0 ) )
+			VAR Tramo = MIN ( 8, INT ( 152 / MAX ( Mayor, 1 ) ) )
+			VAR Grosor = MAX ( Tramo - 2, 2 )
+			VAR Rotulo = "font-family='Sitka Small' font-size='12' fill='rgb(94,90,98)'"
+			VAR Pilas =
+			    CONCATENATEX (
+			        Anios,
+			        VAR X = ( Calendario[Anio] - Primero ) * Paso
+			        VAR NE = ROUND ( [E] / Unidad, 0 )
+			        VAR NP = ROUND ( [P] / Unidad, 0 )
+			        VAR Ancho = Paso - 12
+			        RETURN
+			            IF ( NE > 0, CONCATENATEX ( GENERATESERIES ( 1, NE ),
+			                "<rect x='" & X + 6 & "' y='" & Piso - [Value] * Tramo & "' width='" & Ancho & "' height='" & Grosor & "' rx='" & INT ( Grosor / 2 ) & "' fill='rgb(156,28,58)'/>", "" ) )
+			            & IF ( NP > 0, CONCATENATEX ( GENERATESERIES ( 1, NP ),
+			                "<rect x='" & X + 6 & "' y='" & Piso - ( NE + [Value] ) * Tramo & "' width='" & Ancho & "' height='" & Grosor & "' rx='" & INT ( Grosor / 2 ) & "' fill='rgb(74,91,168)'/>", "" ) )
+			            & "<text x='" & X + INT ( Paso / 2 ) & "' y='" & Piso + 20 & "' text-anchor='middle' " & Rotulo & ">" & Calendario[Anio] & "</text>"
+			            & "<text x='" & X + INT ( Paso / 2 ) & "' y='" & Piso - ( NE + NP ) * Tramo - 6 & "' text-anchor='middle' font-family='Sitka Small' font-size='11' fill='rgb(26,24,28)'>"
+			            & FORMAT ( [E] + [P], "#,0" ) & "</text>",
+			        ""
+			    )
+			VAR Leyenda =
+			    "<text x='0' y='18' font-family='Sitka Heading' font-size='17' fill='rgb(26,24,28)'>Lo que puso cada parte, año por año</text>"
+			        & "<rect x='0' y='34' width='24' height='6' rx='3' fill='rgb(156,28,58)'/>"
+			        & "<text x='32' y='41' " & Rotulo & ">S/ 10 millones del Estado</text>"
+			        & "<rect x='212' y='34' width='24' height='6' rx='3' fill='rgb(74,91,168)'/>"
+			        & "<text x='244' y='41' " & Rotulo & ">S/ 10 millones de las empresas</text>"
+			        & "<text x='856' y='41' text-anchor='end' " & Rotulo & ">Sobre cada pila, el total en millones de soles</text>"
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' style='font-variant-numeric:lining-nums tabular-nums' width='856' height='240' viewBox='0 0 856 240'>"
+			        & Leyenda
+			        & IF (
+			            ISEMPTY ( Anios ),
+			            "<text x='0' y='130' font-family='Sitka Text' font-size='15' fill='rgb(70,66,72)'>Ningún proyecto cumple estos filtros. Quite alguno para ver datos.</text>",
+			            Pilas
+			        )
+			        & "</svg>"
+		displayFolder: 8. Gráficos SVG
+		dataCategory: ImageUrl
+
+	/// Texto alternativo de las pilas de monedas.
+	measure 'Texto Pilas Año' =
+			VAR Anios =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( Calendario[Anio] ), "T", [Monto Estado (millones)] + [Aporte Privado (millones)] ),
+			        NOT ISBLANK ( Calendario[Anio] ) && [T] > 0
+			    )
+			VAR Mayor = TOPN ( 1, Anios, [T], DESC, Calendario[Anio], ASC )
+			RETURN
+			    IF (
+			        ISEMPTY ( Anios ),
+			        "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.",
+			        "Pilas de monedas por año de inicio; cada moneda vale S/ 10 millones, en carmín las del Estado y en añil las de las empresas. "
+			            & "El año con más dinero fue " & MAXX ( Mayor, Calendario[Anio] ) & ", con S/ " & FORMAT ( MAXX ( Mayor, [T] ), "#,0" ) & " millones."
+			    )
+		displayFolder: 9. Textos
+
+	/// Mapa del Perú: un trazo por departamento, más oscuro cuanto mayor es su monto del Estado.
+	measure 'Mapa Departamentos' =
+			VAR Formas =
+			    DATATABLE (
+			        "Depto", STRING, "Trazo", STRING, "RX", INTEGER, "RY", INTEGER, "Holgura", INTEGER,
+			        {
+			            { "AMAZONAS", "M103 198 96 198 92 185 87 180 82 173 80 173 76 166 82 155 76 148 79 143 79 136 78 133 76 132 81 117 80 115 84 109 87 98 89 98 90 101 92 100 91 97 98 88 101 86 102 98 106 105 105 109 108 111 109 116 107 128 102 136 102 141 101 145 104 147 103 149 105 152 104 154 102 155 102 166 105 167 105 170 109 172 110 171 111 172 113 172 114 174 117 175 120 179 119 181 116 180 114 185 111 188 113 190 108 190 107 188 103 189Z", 93, 124, 13 },
+			            { "ANCASH", "M115 241 120 254 131 260 130 265 128 262 125 266 125 269 122 273 124 275 124 274 126 276 129 285 126 286 126 290 121 292 118 298 115 298 112 303 108 303 108 299 106 299 106 297 103 298 105 295 107 293 104 291 103 292 102 297 102 298 99 300 94 292 91 287 90 277 86 272 85 267 82 262 82 260 80 259 80 258 79 257 78 254 80 253 82 248 91 243 90 242 93 235 98 232 99 229 106 228 112 240Z", 104, 264, 19 },
+			            { "APURIMAC", "M248 413 240 413 238 416 234 412 226 415 223 414 220 418 218 416 218 414 220 413 218 407 220 402 213 388 215 387 212 384 210 378 213 371 214 374 221 378 227 380 228 378 231 379 237 377 258 388 260 392 259 400 255 406 248 410Z", 235, 396, 16 },
+			            { "AREQUIPA", "M177 435 180 428 185 425 195 427 195 431 198 432 198 436 201 436 204 433 205 435 204 440 210 434 210 431 215 435 222 432 226 433 226 431 229 431 234 424 234 417 238 416 240 413 248 413 248 416 250 417 257 416 260 419 260 414 262 412 266 419 268 421 267 424 273 426 273 424 276 424 275 422 280 426 283 424 285 426 283 429 284 434 287 435 288 434 289 435 289 438 291 440 291 444 294 452 293 453 293 457 289 459 290 463 289 464 282 463 281 471 277 471 277 474 278 479 281 481 276 486 265 483 253 475 249 470 240 468 225 460 215 456 205 451 205 449 195 445 193 443ZM284 461 286 462 286 460Z", 250, 444, 25 },
+			            { "AYACUCHO", "M197 343 203 348 207 345 212 356 214 356 219 364 219 366 224 375 228 378 227 380 221 378 214 374 213 371 211 374 210 378 212 384 215 387 213 388 220 402 218 407 220 413 218 414 218 416 220 418 223 414 226 415 234 412 238 416 234 417 234 424 229 431 226 431 226 433 222 432 215 435 210 431 210 434 204 440 205 435 204 433 201 436 198 436 198 432 195 431 195 427 185 425 188 424 187 418 186 418 185 416 183 414 182 410 177 412 175 406 178 402 176 400 178 396 185 397 185 383 181 379 181 377 187 377 190 372 195 371 196 367 198 368 199 367 197 364 198 360 197 358 195 351 192 351 190 348 191 346 196 346ZM213 430 215 432 216 430Z", 201, 404, 17 },
+			            { "CAJAMARCA", "M59 199 60 196 65 192 64 190 60 190 56 182 57 179 61 177 61 175 62 172 57 170 59 168 57 164 57 158 61 157 58 148 62 142 68 143 69 140 71 140 71 137 73 133 76 132 78 133 79 143 76 148 82 155 79 160 76 166 78 169 92 185 96 198 103 212 96 218 94 218 93 217 90 220 85 216 86 213 79 214 78 211 75 210 71 212 68 217 66 212 59 208 61 204Z", 79, 194, 14 },
+			            { "CALLAO", "M118 334 120 333 121 336 120 341 119 340Z", 120, 336, 1 },
+			            { "CUSCO", "M248 413 248 410 255 406 259 400 260 392 258 388 237 377 231 379 226 377 219 366 219 364 214 356 212 356 207 345 212 345 218 349 218 346 224 342 222 337 218 334 217 329 221 325 221 324 225 319 233 318 234 316 235 320 240 321 241 320 245 322 247 323 253 319 255 320 253 327 250 330 251 334 252 334 252 338 254 339 254 340 259 341 259 345 262 347 262 350 260 351 259 353 262 355 262 358 268 361 274 358 278 363 284 366 286 373 288 374 293 368 298 369 306 372 306 377 302 382 297 385 297 390 294 390 293 395 295 396 294 398 289 406 289 410 286 413 288 415 290 416 289 422 290 430 287 435 284 434 283 429 285 426 283 424 280 426 275 422 276 424 273 424 272 426 267 424 268 421 266 419 262 412 260 414 260 419 257 416 250 417 248 416ZM282 408 285 408 282 407Z", 240, 356, 19 },
+			            { "HUANCAVELICA", "M177 398 176 395 174 396 172 396 172 394 169 395 167 392 164 391 166 378 165 377 160 379 156 378 159 374 159 369 161 368 162 363 165 360 163 356 167 356 171 352 173 351 173 349 177 345 177 339 186 340 189 338 194 339 197 343 196 346 191 346 190 348 192 351 195 351 197 358 198 360 197 364 199 367 198 368 196 367 195 371 190 372 187 377 181 377 181 379 185 383 185 397 178 396Z", 178, 364, 13 },
+			            { "HUANUCO", "M115 241 116 240 120 239 122 242 136 241 138 243 140 239 142 239 145 249 148 245 149 236 151 236 153 238 152 244 154 255 160 266 163 266 166 263 171 263 173 261 172 258 175 254 177 252 180 253 183 245 189 242 191 243 192 248 189 250 188 257 190 263 186 268 186 271 184 275 180 276 179 278 170 276 171 279 168 279 166 282 162 281 162 283 160 284 159 288 155 290 152 296 145 293 143 294 142 291 131 296 126 290 126 286 129 285 129 281 126 276 124 274 124 275 122 273 125 269 125 266 128 262 130 265 131 260 120 254Z", 145, 273, 16 },
+			            { "ICA", "M185 425 180 428 177 435 174 433 173 429 168 426 165 420 153 413 152 408 147 404 147 401 145 399 143 399 143 392 140 392 141 389 143 389 144 391 146 384 146 378 144 375 153 366 157 368 159 367 162 365 161 368 159 369 159 374 156 378 160 379 165 377 166 378 164 391 167 392 169 395 172 394 172 396 174 396 176 395 178 402 175 406 177 412 182 410 183 414 188 420 188 424Z", 163, 404, 11 },
+			            { "JUNIN", "M190 308 196 312 206 310 207 314 210 315 210 309 213 303 218 307 218 309 219 312 221 312 221 317 220 319 222 321 221 324 221 325 217 329 218 334 222 337 224 342 222 343 218 346 218 349 216 349 212 345 207 345 203 348 201 347 197 345 194 339 189 338 186 340 183 340 177 339 177 345 173 349 173 351 171 352 167 356 164 356 163 356 164 353 163 348 160 344 161 342 159 340 158 340 150 337 150 335 145 331 146 327 143 327 141 325 137 314 140 313 144 315 144 308 148 314 150 313 151 312 148 309 151 305 156 307 157 306 165 304 166 308 170 307 173 303 175 303 177 301Z", 178, 322, 16 },
+			            { "LA LIBERTAD", "M78 254 75 248 75 244 70 239 71 237 69 233 60 225 55 219 56 217 49 204 55 198 57 197 59 199 61 204 59 208 66 212 68 217 73 211 78 210 79 214 86 213 85 216 90 220 93 217 94 218 96 218 103 212 99 205 96 198 103 198 104 202 107 205 106 205 106 209 109 213 110 218 109 220 113 224 113 228 117 227 123 228 126 231 126 236 124 238 116 240 115 241 112 240 106 228 99 229 98 232 93 235 90 242 91 243 82 248 80 253Z", 81, 229, 12 },
+			            { "LAMBAYEQUE", "M23 181 32 169 37 168 41 164 43 156 45 161 48 163 48 166 51 166 52 169 54 168 62 172 61 175 61 177 57 179 56 182 57 186 60 190 64 190 65 192 60 196 59 199 56 197 49 204 49 202 43 195 41 192Z", 43, 178, 12 },
+			            { "LIMA", "M126 290 131 296 135 307 135 311 137 313 138 319 141 325 143 327 146 327 145 331 151 338 159 340 164 353 163 358 165 360 162 363 162 365 157 368 153 366 144 375 138 367 136 362 129 353 130 349 122 344 123 342 120 341 121 336 120 333 118 334 119 331 115 325 106 319 106 316 107 316 105 309 99 300 102 298 103 292 104 291 107 293 105 295 103 298 106 297 106 299 108 299 108 303 112 303 115 298 118 298 121 292Z", 148, 352, 14 },
+			            { "LORETO", "M207 214 201 209 192 206 189 213 192 220 189 225 182 229 179 226 175 226 172 231 171 230 167 231 165 235 166 239 159 239 159 240 157 240 156 245 153 247 151 236 153 234 152 229 155 228 156 226 155 224 152 225 148 219 149 214 145 210 145 207 151 201 150 193 155 193 159 195 165 192 163 180 165 176 163 171 159 175 150 173 148 176 145 175 140 169 136 171 130 171 128 164 117 159 111 159 108 155 107 156 104 154 104 150 103 149 104 147 101 145 102 141 102 136 107 128 109 116 108 111 105 109 106 105 102 98 101 86 134 75 150 62 163 46 168 29 173 30 171 23 172 18 168 15 164 8 162 8 162 6 170 7 174 4 181 9 183 9 184 8 186 12 195 17 196 21 199 27 199 30 209 34 210 37 217 38 221 45 219 50 220 51 222 53 228 52 231 55 231 60 229 65 232 69 235 68 235 70 238 71 245 69 251 73 260 68 263 69 269 63 270 65 271 64 276 66 279 70 283 68 284 69 285 67 289 65 291 66 292 65 294 67 298 69 299 72 304 72 305 73 307 73 307 75 309 74 311 77 315 78 315 80 297 109 303 111 307 109 309 110 318 121 318 123 316 125 312 123 312 125 309 119 305 118 304 120 302 119 300 120 299 118 297 120 294 120 290 125 283 125 277 128 276 127 272 130 269 128 265 129 251 138 243 144 241 144 237 147 238 151 235 156 235 161 230 167 227 174 231 183 228 187 219 190 214 194 212 202 215 207 210 209 208 209 209 212Z", 187, 110, 60 },
+			            { "MADRE DE DIOS", "M306 372 300 369 293 368 288 374 286 373 284 366 278 363 274 358 268 361 262 358 262 355 259 353 260 351 262 350 262 347 259 345 259 341 254 340 254 339 252 338 252 334 251 334 250 330 253 327 253 323 258 313 256 311 266 310 279 309 283 304 284 299 288 296 290 292 297 287 300 280 300 310 302 309 305 312 308 312 319 308 329 310 354 352 351 359 348 363 348 367 326 376 306 370Z", 300, 340, 28 },
+			            { "MOQUEGUA", "M285 501 279 497 280 496 278 489 276 486 281 481 278 479 277 474 277 471 281 471 282 463 289 464 290 463 289 459 293 457 293 453 294 452 294 450 297 451 299 450 302 451 305 452 307 459 306 461 312 467 317 469 317 471 313 477 310 477 311 473 308 472 304 474 304 481 302 483 298 485 291 497 289 497Z", 291, 475, 11 },
+			            { "PASCO", "M143 308 144 315 142 313 137 313 135 311 135 307 131 296 132 295 142 291 143 294 145 293 152 296 155 290 159 288 160 284 162 283 162 281 166 282 168 279 171 279 170 276 179 278 180 276 184 275 188 267 190 268 190 271 193 271 194 276 195 284 200 288 199 295 203 299 198 301 196 305 189 308 177 301 175 303 173 303 170 307 166 308 166 304 163 303 162 305 157 306 156 307 151 305 148 309Z", 183, 290, 12 },
+			            { "PIURA", "M62 142 58 148 61 157 57 158 57 164 59 168 57 170 54 168 52 169 51 166 48 166 48 163 45 161 43 156 41 164 37 168 32 169 23 181 11 173 9 170 9 168 11 165 15 166 16 165 17 160 14 155 8 149 9 145 11 144 11 142 4 134 7 122 12 117 14 120 23 121 27 117 29 120 32 121 28 126 30 128 38 123 46 129 51 127 55 129 57 138 61 142Z", 30, 146, 17 },
+			            { "PUNO", "M347 462 347 457 349 459ZM327 486 324 486 316 482 313 477 317 471 317 469 312 467 306 461 307 459 305 452 301 450 295 451 291 444 291 440 289 438 289 435 288 434 290 430 289 422 290 416 288 415 286 413 289 410 289 406 294 398 295 396 293 395 294 390 297 390 297 385 302 382 306 377 306 370 326 376 348 367 349 373 344 385 342 386 345 388 347 389 345 391 345 394 347 396 349 400 345 401 344 403 345 405 340 409 340 411 338 411 337 413 338 415 334 417 334 421 341 429 337 433 337 435 336 435 335 437 324 429 323 431 320 431 318 433 324 443 321 441 320 439 316 443 316 444 320 447 322 444 323 447 326 449 332 450 333 452 331 456 332 455 334 457 338 458 343 456 345 457 343 458 344 462 342 463 344 469 340 471 333 479 334 480 329 483ZM320 428 315 425 313 427Z", 318, 399, 22 },
+			            { "SAN MARTIN", "M151 236 149 236 148 245 145 249 142 239 140 239 138 243 136 241 128 241 126 243 121 241 120 239 124 238 126 236 126 231 123 228 120 227 113 228 113 224 109 220 110 218 109 213 106 209 106 205 107 205 104 202 103 198 103 189 107 188 108 190 113 190 111 188 114 185 116 180 119 181 120 179 117 175 114 174 113 172 111 172 110 171 109 172 105 170 105 167 102 166 102 162 103 160 102 155 105 154 107 156 108 155 111 159 117 159 128 164 130 171 136 171 140 169 145 175 148 176 152 173 153 174 156 173 159 175 163 171 165 176 163 180 165 192 159 195 155 193 150 193 151 201 145 207 145 210 149 214 148 219 152 225 155 224 156 226 155 228 152 229 153 234Z", 126, 203, 18 },
+			            { "TACNA", "M327 486 331 489 331 492 326 497 322 496 324 506 318 514 306 516 289 503 286 502 285 501 286 499 289 497 291 497 298 485 302 483 304 481 304 474 308 472 311 473 310 477 313 477 316 482 324 486Z", 307, 499, 14 },
+			            { "TUMBES", "M27 117 23 121 14 120 12 117 13 114 18 111 19 108 25 105 27 101 30 101 33 98 35 99 37 112 32 115 29 114Z", 30, 108, 6 },
+			            { "UCAYALI", "M300 280 297 287 290 292 288 296 284 299 283 304 279 309 256 311 258 313 255 320 253 319 247 323 241 320 240 321 235 320 234 316 233 318 225 319 222 321 220 319 221 317 221 312 219 312 218 309 218 307 213 303 210 309 210 315 207 314 206 310 196 312 190 308 203 299 199 293 200 288 195 284 193 271 190 271 190 268 188 267 190 263 188 257 189 250 192 248 191 243 189 242 183 245 180 253 177 252 175 254 172 258 173 261 171 262 171 263 166 263 163 266 160 266 154 255 153 247 156 245 157 240 159 240 159 239 166 239 165 235 167 231 171 230 172 231 175 226 179 226 182 229 189 225 192 220 189 213 192 206 205 211 209 217 215 221 215 223 213 224 216 227 219 234 219 236 225 240 224 243 227 246 229 246 235 255 235 259 228 266 242 266 254 270 254 274 257 277 256 283 281 282 285 279 289 277 301 267 302 268 300 272 302 275 300 277Z", 234, 289, 22 }
+			        }
+			    )
+			VAR Filtrados = VALUES ( Dim_Region[Region] )
+			VAR Datos =
+			    ADDCOLUMNS (
+			        Formas,
+			        "@M",
+			            VAR R = [Depto]
+			            RETURN
+			                IF ( R IN Filtrados, CALCULATE ( [Monto Estado], Dim_Region[Region] = R ) )
+			    )
+			VAR Maximo = MAXX ( Datos, [@M] )
+			VAR Total = CALCULATE ( [Monto Estado], ALL ( Dim_Region ) )
+			VAR Trazos =
+			    CONCATENATEX (
+			        Datos,
+			        // La raíz cuadrada evita que Lima deje a todos los demás departamentos en el tono más claro.
+			        VAR Intensidad = SQRT ( DIVIDE ( [@M], Maximo ) )
+			        VAR Relleno =
+			            IF (
+			                [Depto] IN Filtrados,
+			                "rgb(" & INT ( 247 - 157 * Intensidad ) & "," & INT ( 235 - 219 * Intensidad ) & ","
+			                    & INT ( 238 - 204 * Intensidad ) & ")",
+			                "rgb(240,238,239)"
+			            )
+			        RETURN
+			            "<path d='" & [Trazo] & "' fill='" & Relleno & "' stroke='white' stroke-width='0.8' stroke-linejoin='round'/>",
+			        ""
+			    )
+			VAR Letra = "text-anchor='middle' font-family='Sitka Small' font-size='11' font-weight='700' fill='"
+			VAR Rotulos =
+			    CONCATENATEX (
+			        FILTER ( Datos, [@M] > 0 && [Holgura] >= 6 ),
+			        VAR Intensidad = SQRT ( DIVIDE ( [@M], Maximo ) )
+			        VAR Cifra = FORMAT ( DIVIDE ( [@M], Total ) * 100, "0.0" )
+			        // Una cifra de cinco caracteres (60.6%) no cabe en un departamento angosto: sale al mar con una guía.
+			        VAR Larga = LEN ( Cifra ) >= 4
+			        RETURN
+			            SWITCH (
+			                TRUE (),
+			                [Holgura] >= 16 || ( [Holgura] >= 12 && NOT Larga ),
+			                    "<text x='" & [RX] & "' y='" & [RY] + 4 & "' " & Letra
+			                        & IF ( Intensidad > 0.55, "white", "rgb(26,24,28)" ) & "'>" & Cifra & "%25</text>",
+			                Larga,
+			                    "<line x1='" & [RX] - 4 & "' y1='" & [RY] & "' x2='" & [RX] - 44 & "' y2='" & [RY] & "' stroke='rgb(26,24,28)' stroke-width='0.8'/>"
+			                        & "<text x='" & [RX] - 48 & "' y='" & [RY] + 4 & "' " & SUBSTITUTE ( Letra, "middle", "end" )
+			                        & "rgb(26,24,28)'>" & Cifra & "%25</text>",
+			                ""
+			            ),
+			        ""
+			    )
+			VAR Gris = "font-family='Sitka Small' font-size='12' fill='rgb(94,90,98)'"
+			VAR Leyenda =
+			    IF (
+			        Total > 0,
+			        "<defs><linearGradient id='rampa'><stop offset='0' stop-color='rgb(247,235,238)'/><stop offset='1' stop-color='rgb(90,16,34)'/></linearGradient></defs>"
+			            & "<rect x='6' y='452' width='112' height='8' fill='url(%23rampa)'/>"
+			            & "<text x='6' y='476' " & Gris & ">Menor</text>"
+			            & "<text x='118' y='476' text-anchor='end' " & Gris & ">Mayor</text>"
+			            & "<text x='6' y='496' " & Gris & ">monto del Estado</text>",
+			        "<text x='6' y='470' font-family='Sitka Text' font-size='14' fill='rgb(70,66,72)'>Ningún proyecto cumple</text>"
+			            & "<text x='6' y='490' font-family='Sitka Text' font-size='14' fill='rgb(70,66,72)'>estos filtros.</text>"
+			    )
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' style='font-variant-numeric:lining-nums tabular-nums' width='358' height='520' viewBox='0 0 358 520'>" & Trazos & Rotulos & Leyenda & "</svg>"
+		displayFolder: 8. Gráficos SVG
+		dataCategory: ImageUrl
+
+	/// Texto alternativo del mapa del Perú.
+	measure 'Texto Mapa Departamentos' =
+			VAR Deps =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( Dim_Region[Departamento] ), "@M", [Monto Estado] ),
+			        [@M] > 0 && Dim_Region[Departamento] <> "No determinado"
+			    )
+			VAR Total = CALCULATE ( [Monto Estado], ALL ( Dim_Region ) )
+			RETURN
+			    IF (
+			        ISEMPTY ( Deps ),
+			        "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.",
+			        "Mapa de los departamentos del Perú, más oscuro cuanto mayor es el monto del Estado. "
+			            & "Los cinco con más monto: "
+			            & CONCATENATEX ( TOPN ( 5, Deps, [@M], DESC ), Dim_Region[Departamento] & ", " & FORMAT ( DIVIDE ( [@M], Total ) * 100, "0.0" ) & "%", "; ", [@M], DESC )
+			            & "."
+			    )
+		displayFolder: 9. Textos
+
+	/// Monto del Estado de los departamentos distintos de Lima y Callao; en Lima y Callao queda en blanco.
+	measure 'Monto Estado Fuera de Lima' = CALCULATE ( [Monto Estado], KEEPFILTERS ( NOT Dim_Region[Region] IN { "LIMA", "CALLAO", "NO DETERMINADO" } ) )
+		formatString: "S/ "#,0
+		displayFolder: 3. Descentralización
+
+	/// Dos cifras de la página de descentralización: parte que se quedó en Lima Metropolitana y Callao, y departamentos con menos del 2%.
+	measure 'Cifras Descentralización' =
+			VAR Conocido = CALCULATE ( [Monto Estado], Proyectos[Ambito] <> "NO DETERMINADO" )
+			VAR EnLima = CALCULATE ( [Monto Estado], Proyectos[Ambito] = "LIMA METROPOLITANA Y CALLAO" )
+			VAR Todos =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( Dim_Region[Departamento] ), "@M", [Monto Estado] ),
+			        [@M] > 0 && Dim_Region[Departamento] <> "No determinado"
+			    )
+			VAR Total = SUMX ( Todos, [@M] )
+			VAR Cuantos = COUNTROWS ( Todos )
+			VAR Menores = COUNTROWS ( FILTER ( Todos, DIVIDE ( [@M], Total ) < 0.02 ) )
+			VAR HHI = SUMX ( Todos, DIVIDE ( [@M], Total ) ^ 2 )
+			VAR P = DIVIDE ( EnLima, Conocido )
+			VAR Tinta = "font-family='Sitka Text' font-size='16' fill='rgb(26,24,28)'"
+			VAR Gris = "font-family='Sitka Small' font-size='12' fill='rgb(94,90,98)'"
+			VAR Numero = "font-family='Sitka Display' font-size='64' fill='rgb(112,20,40)'"
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' style='font-variant-numeric:lining-nums tabular-nums' width='740' height='140' viewBox='0 0 740 140'>"
+			        & IF (
+			            ISBLANK ( Conocido ),
+			            "<text x='0' y='60' font-family='Sitka Text' font-size='15' fill='rgb(70,66,72)'>Ningún proyecto cumple estos filtros. Quite alguno para ver datos.</text>",
+			            "<text x='0' y='62' " & Numero & ">" & FORMAT ( P * 100, "0.0" ) & "<tspan font-size='34'>%25</tspan></text>"
+			                & "<text x='0' y='94' " & Tinta & ">se quedó en Lima Metropolitana y Callao</text>"
+			                & "<text x='0' y='118' " & Gris & ">S/ " & FORMAT ( EnLima / 1000000, "#,0.0" ) & " de S/ " & FORMAT ( Conocido / 1000000, "#,0.0" ) & " millones con región conocida</text>"
+			                & "<rect x='384' y='12' width='1' height='112' fill='rgb(227,223,224)'/>"
+			                & "<text x='408' y='62' " & Numero & ">" & Menores & "<tspan font-size='26'> de " & Cuantos & " departamentos</tspan></text>"
+			                & "<text x='408' y='94' " & Tinta & ">recibieron menos del 2%25 cada uno</text>"
+			                & "<text x='408' y='118' " & Gris & ">Índice de concentración (HHI): " & FORMAT ( HHI, "0.00" ) & "</text>"
+			        )
+			        & "</svg>"
+		displayFolder: 8. Gráficos SVG
+		dataCategory: ImageUrl
+
+	/// Texto alternativo de las cifras de descentralización.
+	measure 'Texto Cifras Descentralización' =
+			VAR Conocido = CALCULATE ( [Monto Estado], Proyectos[Ambito] <> "NO DETERMINADO" )
+			VAR EnLima = CALCULATE ( [Monto Estado], Proyectos[Ambito] = "LIMA METROPOLITANA Y CALLAO" )
+			VAR Todos =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( Dim_Region[Departamento] ), "@M", [Monto Estado] ),
+			        [@M] > 0 && Dim_Region[Departamento] <> "No determinado"
+			    )
+			VAR Total = SUMX ( Todos, [@M] )
+			VAR Cuantos = COUNTROWS ( Todos )
+			VAR Menores = COUNTROWS ( FILTER ( Todos, DIVIDE ( [@M], Total ) < 0.02 ) )
+			VAR HHI = SUMX ( Todos, DIVIDE ( [@M], Total ) ^ 2 )
+			VAR P = DIVIDE ( EnLima, Conocido )
+			RETURN
+			    IF (
+			        ISBLANK ( Conocido ),
+			        "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.",
+			        "El " & FORMAT ( P * 100, "0.0" ) & "% del monto del Estado se quedó en Lima Metropolitana y Callao. "
+			            & Menores & " de " & Cuantos & " departamentos recibieron menos del 2% cada uno."
+			    )
+		displayFolder: 9. Textos
+
+	/// Dos barras: parte de los proyectos que son atípicos y parte del monto del Estado que reciben.
+	measure 'Peso Atípicos' =
+			VAR PP = [% Proyectos Atípicos]
+			VAR PM = [% Monto en Atípicos]
+			VAR Numero = "font-family='Sitka Display' font-size='46' fill='rgb(138,90,18)'"
+			VAR Tinta = "font-family='Sitka Text' font-size='16' fill='rgb(26,24,28)'"
+			VAR Gris = "font-family='Sitka Small' font-size='12' fill='rgb(94,90,98)'"
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' style='font-variant-numeric:lining-nums tabular-nums' width='560' height='196' viewBox='0 0 560 196'>"
+			        & IF (
+			            ISBLANK ( PP ),
+			            "<text x='0' y='60' font-family='Sitka Text' font-size='15' fill='rgb(70,66,72)'>Ningún proyecto cumple estos filtros. Quite alguno para ver datos.</text>",
+			            "<text x='0' y='46' " & Numero & ">" & FORMAT ( PP * 100, "0.0" ) & "<tspan font-size='26'>%25</tspan></text>"
+			                & "<text x='150' y='26' " & Tinta & ">de los proyectos</text>"
+			                & "<text x='150' y='46' " & Gris & ">" & FORMAT ( [Proyectos Atípicos] + 0, "#,0" ) & " de " & FORMAT ( [Proyectos], "#,0" ) & "</text>"
+			                & "<rect x='0' y='62' width='560' height='12' rx='2' fill='rgb(243,236,224)'/>"
+			                & "<rect x='0' y='62' width='" & MAX ( INT ( 560 * PP ), 2 ) & "' height='12' rx='2' fill='rgb(176,122,24)'/>"
+			                & "<text x='0' y='148' " & Numero & ">" & FORMAT ( PM * 100, "0.0" ) & "<tspan font-size='26'>%25</tspan></text>"
+			                & "<text x='150' y='128' " & Tinta & ">del monto del Estado</text>"
+			                & "<text x='150' y='148' " & Gris & ">S/ " & FORMAT ( [Monto Estado en Atípicos] / 1000000, "#,0.0" ) & " de S/ " & FORMAT ( [Monto Estado] / 1000000, "#,0.0" ) & " millones</text>"
+			                & "<rect x='0' y='164' width='560' height='12' rx='2' fill='rgb(243,236,224)'/>"
+			                & "<rect x='0' y='164' width='" & MAX ( INT ( 560 * PM ), 2 ) & "' height='12' rx='2' fill='rgb(176,122,24)'/>"
+			        )
+			        & "</svg>"
+		displayFolder: 8. Gráficos SVG
+		dataCategory: ImageUrl
+
+	/// Texto alternativo de las barras de peso de los atípicos.
+	measure 'Texto Peso Atípicos' =
+			IF (
+			    ISBLANK ( [Proyectos] ),
+			    "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.",
+			    "Los atípicos son el " & FORMAT ( [% Proyectos Atípicos] * 100, "0.0" ) & "% de los proyectos y reciben el "
+			        & FORMAT ( [% Monto en Atípicos] * 100, "0.0" ) & "% del monto del Estado."
+			)
+		displayFolder: 9. Textos
+
+	/// Cien monedas, una por cada 1% de los proyectos; en añil, los que aportaron más de lo estimado por XGBoost.
+	measure 'Monedas Capacidad' =
+			VAR P = [% Sobre lo Esperado]
+			VAR N = ROUND ( P * 100, 0 )
+			VAR Sobre = CALCULATE ( [Proyectos], Proyectos[Brecha_Aporte_Privado] > 0 )
+			VAR Monedas =
+			    CONCATENATEX (
+			        GENERATESERIES ( 0, 99 ),
+			        "<circle cx='" & 11 + MOD ( [Value], 10 ) * 24 & "' cy='" & 11 + INT ( [Value] / 10 ) * 24
+			            & "' r='10' fill='" & IF ( [Value] < N, "rgb(74,91,168)", "rgb(221,218,224)" ) & "'/>",
+			        "", [Value], ASC
+			    )
+			VAR Tinta = "font-family='Sitka Text' font-size='15' fill='rgb(26,24,28)'"
+			VAR Gris = "font-family='Sitka Small' font-size='12' fill='rgb(94,90,98)'"
+			RETURN
+			    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' style='font-variant-numeric:lining-nums tabular-nums' width='440' height='270' viewBox='0 0 440 270'>"
+			        & IF (
+			            ISBLANK ( P ),
+			            "<text x='0' y='60' font-family='Sitka Text' font-size='15' fill='rgb(70,66,72)'>Ningún proyecto cumple estos filtros. Quite alguno para ver datos.</text>",
+			            Monedas
+			                & "<text x='266' y='58' font-family='Sitka Display' font-size='52' fill='rgb(44,61,120)'>" & FORMAT ( P * 100, "0.0" ) & "<tspan font-size='28'>%25</tspan></text>"
+			                & "<text x='266' y='90' " & Tinta & ">de los proyectos</text>"
+			                & "<text x='266' y='110' " & Tinta & ">aportó más de lo</text>"
+			                & "<text x='266' y='130' " & Tinta & ">que estimó XGBoost</text>"
+			                & "<text x='266' y='156' " & Gris & ">" & FORMAT ( Sobre, "#,0" ) & " de " & FORMAT ( [Proyectos con Estimación], "#,0" ) & "</text>"
+			                & "<circle cx='11' cy='262' r='6' fill='rgb(74,91,168)'/>"
+			                & "<text x='24' y='266' " & Gris & ">Cada moneda es el 1%25 de los proyectos</text>"
+			        )
+			        & "</svg>"
+		displayFolder: 8. Gráficos SVG
+		dataCategory: ImageUrl
+
+	/// Texto alternativo de las monedas de capacidad de inversión.
+	measure 'Texto Monedas Capacidad' =
+			IF (
+			    ISBLANK ( [% Sobre lo Esperado] ),
+			    "Ningún proyecto cumple estos filtros. Quite alguno para ver datos.",
+			    "De cada 100 proyectos, " & ROUND ( [% Sobre lo Esperado] * 100, 0 )
+			        & " aportaron más de lo que estimó XGBoost según su perfil."
+			)
+		displayFolder: 9. Textos
+
+	/// Términos del centroide de K-Means que definen el sector; se muestra al pasar el cursor por una barra.
+	measure 'Términos del Sector' =
+			IF (
+			    HASONEVALUE ( Dim_Sector[Sector_Nombre] ),
+			    CONCATENATEX ( VALUES ( Dim_Sector[Cluster_Terminos] ), Dim_Sector[Cluster_Terminos], "; " )
+			)
+		displayFolder: 9. Textos
+
+	/// Color de la barra del desvío: añil si el grupo supera el promedio y gris si queda por debajo.
+	measure 'Color Desvío' = IF ( [Desvío Sobre lo Esperado] >= 0, "#4A5BA8", "#8C8790" )
+		displayFolder: 6. Capacidad de inversión
+
+	column Columna
+		dataType: string
+		isHidden
+		lineageTag: a9651fd0-2bb9-4bac-8a4a-af2ee5af678c
+		summarizeBy: none
+		sourceColumn: Columna
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Medidas = m
+		mode: import
+		source = #table(type table [Columna = text], {})
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,22 @@
+model Model
+	culture: es-PE
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-PE
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["RutaSalidas","Proyectos","Dim_Region","Dim_Sector","_Medidas"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Medidas
+ref table Proyectos
+ref table Dim_Region
+ref table Dim_Sector
+ref table Calendario
+
+ref cultureInfo es-PE
+
