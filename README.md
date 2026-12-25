@@ -37,8 +37,13 @@ Proyecto ML Proinnovate/
 ├── Data/                          Cortes históricos en CSV (también admite .xlsx)
 ├── Outputs/                       Salidas que genera el pipeline
 │   └── powerbi/                   Tablas del modelo estrella para el dashboard
+├── dashboard/                     Proyecto de Power BI (PBIP)
+│   ├── Dashboard_ProInnovate.pbip
+│   ├── Dashboard_ProInnovate.SemanticModel/   Modelo en TMDL: tablas, relaciones y medidas DAX
+│   └── Dashboard_ProInnovate.Report/          Reporte en PBIR: páginas, visuales y tema
 ├── docs/
-│   └── dashboard_powerbi.md       Modelo de datos y medidas DAX del dashboard
+│   ├── dashboard_powerbi.md       Modelo de datos, medidas DAX y páginas del dashboard
+│   └── capturas/                  Capturas de las páginas del dashboard
 ├── src/
 │   ├── configuracion.py           Rutas, mapeos y parámetros de todas las fases
 │   ├── extraccion.py              Fase 1a: lectura de CSV y Excel, homologación y registro de lectura
@@ -136,7 +141,15 @@ La columna `Brecha_Aporte_Privado` (aporte real menos estimado, fuera de muestra
 
 ### Fase 5: dashboard de Power BI
 
-El pipeline exporta un modelo estrella a `Outputs/powerbi/` para el dashboard. El modelo de datos, las medidas DAX y los valores de control se describen en [docs/dashboard_powerbi.md](docs/dashboard_powerbi.md).
+El pipeline exporta un modelo estrella a `Outputs/powerbi/`, y el dashboard está en `dashboard/` como proyecto de Power BI (PBIP). Elegí ese formato porque guarda el modelo (TMDL) y el reporte (PBIR) como texto, así Git muestra qué medida o visual cambió en cada commit.
+
+El reporte tiene cinco páginas: financiamiento, descentralización, sectores tecnológicos, presupuestos atípicos y capacidad de inversión. La primera reparte el costo entre el Estado y las empresas y apila el monto de cada año en monedas de S/ 10 millones. La de descentralización tiene un mapa del Perú con los límites departamentales del INEI, coloreado según la parte del monto que recibió cada departamento. En todo el reporte usé el carmín para el dinero del Estado y el añil para el de las empresas.
+
+![Página de financiamiento del dashboard](docs/capturas/financiamiento.png)
+
+![Página de descentralización con el mapa del Perú](docs/capturas/descentralizacion.png)
+
+Para abrirlo se ejecuta primero el pipeline, se abre `dashboard/Dashboard_ProInnovate.pbip` en Power BI Desktop y se pulsa **Actualizar**. Si el proyecto está en otra carpeta, se cambia el parámetro `RutaSalidas` en **Transformar datos > Editar parámetros**. Las páginas, el modelo, las medidas DAX y los valores de control se describen en [docs/dashboard_powerbi.md](docs/dashboard_powerbi.md).
 
 ## Criterios técnicos y metodología
 
