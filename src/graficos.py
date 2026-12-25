@@ -2,7 +2,9 @@
 Estilo común de los gráficos que genera el pipeline.
 
 Los colores salen de una paleta categórica validada para daltonismo: los dos
-primeros tonos se distinguen entre sí con cualquier tipo de visión.
+primeros tonos se distinguen entre sí con cualquier tipo de visión. El primero
+es el añil con el que el dashboard de Power BI marca a las empresas, porque la
+figura de importancia de variables se muestra dentro del reporte.
 """
 
 from matplotlib.axes import Axes
@@ -12,7 +14,7 @@ COLOR_FONDO        = "#fcfcfb"
 COLOR_TEXTO        = "#0b0b0b"
 COLOR_TEXTO_SUAVE  = "#52514e"
 COLOR_REJILLA      = "#e4e3df"
-COLOR_SERIE_1      = "#2a78d6"   # azul
+COLOR_SERIE_1      = "#4a5ba8"   # añil
 COLOR_SERIE_2      = "#eb6834"   # naranja
 
 
