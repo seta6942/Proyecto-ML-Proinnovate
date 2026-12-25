@@ -2,6 +2,62 @@
 
 El dashboard resume los proyectos que financió ProInnóvate: cuánto puso el Estado y cuánto las empresas, en qué departamentos y sectores se invirtió, qué presupuestos son atípicos y qué empresas aportaron más de lo que estimó el modelo. Usa las tablas que genera `PROINNOVATE_ML_Pipeline.py` en `Outputs/powerbi/`.
 
+## Páginas
+
+Las cinco páginas tienen la misma cabecera: el navegador de páginas, el título con una línea de contexto y cuatro segmentadores (año, fondo, macrorregión y sector). Los segmentadores están sincronizados, así que una selección se mantiene al cambiar de página.
+
+### Financiamiento
+
+La columna de la izquierda reparte el costo total de los proyectos entre lo que puso el Estado (68.1%) y lo que pusieron las empresas (31.9%). Al centro, el monto de cada año se apila en monedas de S/ 10 millones, con el Estado abajo y las empresas arriba. Las barras de abajo muestran el monto del Estado y el aporte privado de cada fondo, de mayor a menor.
+
+![Página de financiamiento](capturas/financiamiento.png)
+
+### Descentralización
+
+El mapa del Perú colorea cada departamento según su parte del monto del Estado. A la derecha están las dos cifras de la página: el 61.9% del dinero se quedó en Lima Metropolitana y Callao, y 19 de los 25 departamentos recibieron menos del 2% cada uno. Debajo, el monto por macrorregión y los diez departamentos con más monto fuera de Lima y Callao.
+
+Las cifras usan dos definiciones de Lima. El 61.9% sale de `Proyectos[Ambito]`, que separa Lima Metropolitana y el Callao del resto del país. La barra "Lima y Callao" suma el departamento de Lima completo, con sus provincias, y el Callao.
+
+![Página de descentralización](capturas/descentralizacion.png)
+
+### Sectores tecnológicos
+
+Compara los ocho sectores que formó K-Means con los títulos de los proyectos: el monto del Estado, el aporte privado por cada sol del Estado (la línea punteada es el promedio del programa), el número de proyectos y una matriz de sector por macrorregión, en millones de soles. Al pasar el cursor por las barras de monto aparecen los términos que definen cada sector.
+
+![Página de sectores tecnológicos](capturas/sectores_tecnologicos.png)
+
+### Presupuestos atípicos
+
+Isolation Forest marcó 462 proyectos: son el 5.0% del total y reciben el 17.3% del monto del Estado. La página muestra esa comparación, el motivo de cada atípico y una tabla ordenada por puntaje, de más a menos atípico. Figurar en la tabla no prueba una irregularidad; indica un presupuesto que conviene revisar.
+
+La captura de esta página no se publica porque la tabla muestra nombres de personas naturales.
+
+### Capacidad de inversión
+
+El 46.9% de los proyectos aportó más de lo que estimó XGBoost para su perfil; la página lo dibuja como cien monedas, una por cada 1% de los proyectos. Las barras comparan cada sector y cada macrorregión con el promedio del programa, en puntos porcentuales, y la última figura es la importancia de variables del modelo.
+
+![Página de capacidad de inversión](capturas/capacidad_inversion.png)
+
+## Cómo abrirlo
+
+El dashboard es un proyecto de Power BI (PBIP). A diferencia de un `.pbix`, que es un archivo binario, el PBIP guarda el modelo y el reporte como archivos de texto, y Git muestra qué medida, relación o visual cambió en cada commit.
+
+| Carpeta o archivo | Contenido |
+| :--- | :--- |
+| `Dashboard_ProInnovate.pbip` | Archivo que abre el proyecto en Power BI Desktop |
+| `Dashboard_ProInnovate.SemanticModel/definition/` | Modelo en TMDL: un archivo por tabla en `tables/`, las relaciones y el parámetro `RutaSalidas` |
+| `Dashboard_ProInnovate.Report/definition/` | Reporte en PBIR: un `page.json` por página y un `visual.json` por visual |
+| `Dashboard_ProInnovate.Report/StaticResources/` | Tema, fondos de página e imagen de importancia de variables |
+
+La caché con los datos (`.pbi/cache.abf`) y la configuración local (`.pbi/localSettings.json`) no se suben al repositorio. Para abrirlo en otro equipo:
+
+1. Se ejecuta el pipeline para generar `Outputs/powerbi/`.
+2. Se abre `dashboard/Dashboard_ProInnovate.pbip` en Power BI Desktop.
+3. Si el repositorio está en otra ruta, se cambia `RutaSalidas` en **Transformar datos > Editar parámetros**.
+4. Se pulsa **Inicio > Actualizar**.
+
+Para compartir un solo archivo, se usa **Archivo > Guardar como** con el tipo `.pbix`.
+
 ## Modelo de datos
 
 El modelo es un esquema estrella: una tabla de hechos con un proyecto por fila y tres dimensiones que la filtran.
@@ -96,6 +152,22 @@ DIVIDE (
 Desvío Sobre lo Esperado =
 ( [% Sobre lo Esperado] - CALCULATE ( [% Sobre lo Esperado], ALLSELECTED () ) ) * 100
 ```
+
+Las figuras principales de cada página (la columna, las pilas de monedas, el mapa, las cifras de descentralización, las barras de atípicos y las cien monedas) también son medidas: devuelven una imagen SVG y se muestran en un visual de imagen, así que cambian con los segmentadores como cualquier gráfico. Cada una tiene un texto alternativo con las mismas cifras para los lectores de pantalla.
+
+El mapa usa los límites departamentales del INEI (2007), publicados en GeoJSON en el repositorio [juaneladio/peru-geojson](https://github.com/juaneladio/peru-geojson). El tono sigue la raíz cuadrada del monto de cada departamento: con una escala lineal, Lima (60.6%) dejaría a casi todos los demás en el tono más claro. No depende de Azure Maps ni de una conexión a internet.
+
+## Colores
+
+| Color | Hex | Uso |
+| :--- | :--- | :--- |
+| Carmín | `#9C1C3A` | Montos del Estado |
+| Añil | `#4A5BA8` | Aporte de las empresas y grupos sobre lo esperado |
+| Ocre | `#B07A18` | Presupuestos atípicos |
+| Gris | `#8C8790` | Grupos de referencia y barras bajo lo esperado |
+| Gris oscuro | `#6B6570` | Conteos de proyectos |
+
+Cada color está fijado al grupo en el visual, así que no cambia con los filtros. Carmín, añil y ocre se distinguen entre sí con los tres tipos de daltonismo. El texto usa la familia Sitka, que viene con Windows. El tema `TemaProInnovate.json` guarda la paleta, las fuentes y el estilo de tablas, segmentadores y ejes.
 
 ## Valores de control
 
