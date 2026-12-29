@@ -2,7 +2,8 @@
 Fase 3: detección de presupuestos atípicos con Isolation Forest.
 
 Marca los proyectos cuya combinación de montos, apalancamiento y duración se
-aleja del patrón general, y explica qué variable pesa más en cada caso.
+aleja del patrón general o del de su concurso, y explica qué variable pesa más
+en cada caso.
 """
 
 import numpy as np
@@ -31,17 +32,28 @@ COLUMNAS_ENTRADA = [
 ]
 
 # Variables del modelo y la explicación que se muestra cuando una de ellas es
-# la que más se aleja de lo normal en un proyecto atípico
+# la que más se aleja de lo normal en un proyecto atípico. Los textos coinciden
+# con los que el dashboard traduce en Proyectos[Motivo_Nombre].
 VARIABLES_ANOMALIA = {
-    "Log_Monto_Estado"          : "MONTO DEL ESTADO ATIPICO",
-    "Log_Aporte_Privado"        : "APORTE PRIVADO ATIPICO",
-    "Porcentaje_Aporte_Estado"  : "PROPORCION ESTADO/PRIVADO ATIPICA",
-    "Duracion_Meses"            : "DURACION ATIPICA",
-    "Desviacion_Monto_Concurso" : "MONTO ATIPICO PARA SU CONCURSO",
+    "Log_Monto_Estado"               : "MONTO DEL ESTADO ATIPICO",
+    "Desviacion_Aporte_Concurso"     : "APORTE PRIVADO ATIPICO",
+    "Desviacion_Proporcion_Concurso" : "PROPORCION ESTADO/PRIVADO ATIPICA",
+    "Duracion_Meses"                 : "DURACION ATIPICA",
+    "Desviacion_Monto_Concurso"      : "MONTO ATIPICO PARA SU CONCURSO",
 }
+
+# Variables que se comparan con todos los proyectos. Las demás se miden como
+# desviación respecto de su concurso.
+VARIABLES_GLOBALES = ["Log_Monto_Estado", "Duracion_Meses"]
 
 # Tope de los z-scores robustos
 LIMITE_ZSCORE = 10.0
+
+# Dispersión mínima dentro de un concurso para considerarla real. En escala
+# logarítmica, 0.05 equivale a una variación de 5% en el monto; en la
+# proporción que cubre el Estado, 0.01 es un punto porcentual.
+ESCALA_MINIMA_LOG        = 0.05
+ESCALA_MINIMA_PROPORCION = 0.01
 
 
 def calcular_zscore_robusto(serie: pd.Series, escala_minima: float = 1e-6) -> pd.Series:
@@ -79,30 +91,43 @@ def calcular_zscore_robusto(serie: pd.Series, escala_minima: float = 1e-6) -> pd
     return ((serie - mediana) / escala).clip(-LIMITE_ZSCORE, LIMITE_ZSCORE)
 
 
-def calcular_desviacion_por_concurso(df: pd.DataFrame) -> pd.Series:
+def calcular_desviacion_por_concurso(
+    valores: pd.Series,
+    concurso: pd.Series,
+    escala_minima: float,
+) -> pd.Series:
     """
-    Mide cuánto se aleja el monto total de cada proyecto del típico de su
-    concurso.
+    Mide cuánto se aleja cada proyecto del valor típico de su concurso.
 
-    Un proyecto de S/ 2 millones es normal en un concurso de innovación
-    empresarial y atípico en uno de becas. Comparar contra el propio concurso
-    detecta esos casos, que un modelo global pasaría por alto.
+    Cada concurso fija sus propios montos y su regla de contrapartida. Un
+    proyecto de S/ 2 millones es normal en un concurso de innovación
+    empresarial y atípico en uno de becas, y un aporte privado de cero es lo
+    esperado en una beca, pero no en un concurso que exige contrapartida.
+    Comparar contra el propio concurso detecta esos casos sin marcar como
+    atípico a todo un concurso que sigue otra regla.
 
     Args:
-        df: Dataset con Concurso y Monto_Total_Proyecto.
+        valores: Variable de cada proyecto que se compara.
+        concurso: Concurso de cada proyecto.
+        escala_minima: Dispersión por debajo de la cual las diferencias
+            dentro de un concurso no se consideran reales.
 
     Returns:
-        El z-score robusto del log del monto dentro de su concurso. Los
-        concursos con menos de MIN_PROYECTOS_CONCURSO proyectos quedan en 0
-        porque no tienen una referencia confiable.
+        El z-score robusto de cada valor dentro de su concurso. Los concursos
+        con menos de MIN_PROYECTOS_CONCURSO proyectos quedan en 0 porque no
+        tienen una referencia confiable.
     """
-    log_monto = np.log1p(df["Monto_Total_Proyecto"])
-    concurso = df["Concurso"].fillna("SIN CONCURSO")
+    concurso = concurso.fillna("SIN CONCURSO")
 
-    # En escala logarítmica, 0.05 equivale a una variación de 5% en el monto:
-    # diferencias menores entre proyectos de un concurso no son dispersión real
-    desviacion = log_monto.groupby(concurso).transform(
-        lambda montos: calcular_zscore_robusto(montos, escala_minima=0.05)
+    # Los proyectos sin el dato (sin ningún monto, por ejemplo) se dejan fuera
+    # del cálculo y quedan en 0: un concurso donde a nadie se le puede calcular
+    # la variable no tiene mediana de referencia
+    con_dato = valores.notna()
+    desviacion = (
+        valores[con_dato]
+        .groupby(concurso[con_dato])
+        .transform(lambda grupo: calcular_zscore_robusto(grupo, escala_minima=escala_minima))
+        .reindex(valores.index)
     )
     tamanio_concurso = concurso.map(concurso.value_counts())
     desviacion[tamanio_concurso < MIN_PROYECTOS_CONCURSO] = 0.0
@@ -116,9 +141,12 @@ def preparar_variables(df: pd.DataFrame) -> pd.DataFrame:
 
     Los montos se pasan a logaritmo porque van de miles a millones de soles:
     en escala lineal, los proyectos grandes serían "atípicos" solo por su
-    tamaño. No se estandariza porque los árboles del Isolation Forest eligen
-    cortes entre el mínimo y el máximo de cada variable, y un cambio de
-    escala lineal no altera esos cortes.
+    tamaño. El monto del Estado y la duración se comparan con todos los
+    proyectos; el monto total, el aporte privado y la proporción que cubre el
+    Estado se comparan con los de su concurso, porque dependen de sus reglas.
+    No se estandariza porque los árboles del Isolation Forest eligen cortes
+    entre el mínimo y el máximo de cada variable, y un cambio de escala lineal
+    no altera esos cortes.
 
     Args:
         df: Dataset con las métricas financieras.
@@ -126,15 +154,23 @@ def preparar_variables(df: pd.DataFrame) -> pd.DataFrame:
     Returns:
         Una columna por variable de VARIABLES_ANOMALIA, sin valores faltantes.
     """
-    variables = pd.DataFrame(index=df.index)
-    variables["Log_Monto_Estado"]          = np.log1p(df["Monto_Estado"])
-    variables["Log_Aporte_Privado"]        = np.log1p(df["Aporte_Privado_Total"])
-    variables["Porcentaje_Aporte_Estado"]  = df["Porcentaje_Aporte_Estado"]
-    variables["Duracion_Meses"]            = df["Duracion_Meses"]
-    variables["Desviacion_Monto_Concurso"] = calcular_desviacion_por_concurso(df)
+    concurso = df["Concurso"]
 
-    # Los faltantes (proyectos sin fechas o sin monto total) toman la mediana
-    # para que no se marquen como atípicos solo por no tener el dato
+    variables = pd.DataFrame(index=df.index)
+    variables["Log_Monto_Estado"] = np.log1p(df["Monto_Estado"])
+    variables["Duracion_Meses"]   = df["Duracion_Meses"]
+    variables["Desviacion_Monto_Concurso"] = calcular_desviacion_por_concurso(
+        np.log1p(df["Monto_Total_Proyecto"]), concurso, ESCALA_MINIMA_LOG
+    )
+    variables["Desviacion_Aporte_Concurso"] = calcular_desviacion_por_concurso(
+        np.log1p(df["Aporte_Privado_Total"]), concurso, ESCALA_MINIMA_LOG
+    )
+    variables["Desviacion_Proporcion_Concurso"] = calcular_desviacion_por_concurso(
+        df["Porcentaje_Aporte_Estado"], concurso, ESCALA_MINIMA_PROPORCION
+    )
+
+    # Los faltantes (proyectos sin fechas) toman la mediana para que no se
+    # marquen como atípicos solo por no tener el dato
     return variables.fillna(variables.median())
 
 
@@ -143,6 +179,13 @@ def explicar_anomalias(variables: pd.DataFrame, es_anomalia: pd.Series) -> pd.Se
     Indica, para cada proyecto atípico, la variable que más se aleja de lo
     normal.
 
+    Las desviaciones por concurso ya son z-scores robustos, así que solo se
+    estandarizan las variables globales y todas quedan en la misma escala.
+    Volver a estandarizar las desviaciones las inflaría: casi todos los
+    proyectos están cerca de la mediana de su concurso, la MAD de la
+    desviación es pequeña y todos los atípicos llegarían al tope, con lo que
+    el motivo dependería del orden de las columnas.
+
     Args:
         variables: Matriz de variables del modelo.
         es_anomalia: Máscara de los proyectos marcados como atípicos.
@@ -150,8 +193,10 @@ def explicar_anomalias(variables: pd.DataFrame, es_anomalia: pd.Series) -> pd.Se
     Returns:
         El motivo de cada proyecto atípico; vacío en los proyectos normales.
     """
-    zscores = variables.apply(calcular_zscore_robusto).abs()
-    variable_dominante = zscores.idxmax(axis=1)
+    zscores = variables.copy()
+    for col in VARIABLES_GLOBALES:
+        zscores[col] = calcular_zscore_robusto(variables[col])
+    variable_dominante = zscores.abs().idxmax(axis=1)
 
     motivo = variable_dominante.map(VARIABLES_ANOMALIA)
     return motivo.where(es_anomalia, "")

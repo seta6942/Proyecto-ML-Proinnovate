@@ -122,7 +122,9 @@ Cada clúster recibe el sector cuyos términos de referencia (`SECTORES_TECNOLOG
 
 ### Fase 3: presupuestos atípicos
 
-Isolation Forest (300 árboles, 5% de contaminación) evalúa cinco variables por proyecto: monto del Estado y aporte privado en logaritmo, proporción que cubre el Estado, duración y desviación del monto respecto a la mediana de su concurso. Agregué esta última para detectar, por ejemplo, un proyecto de S/ 2 millones en un concurso donde lo habitual son S/ 50 mil. A cada atípico le asigno un motivo: la variable con mayor z-score robusto (mediana y MAD).
+Isolation Forest (300 árboles, 5% de contaminación) evalúa cinco variables por proyecto. El monto del Estado (en logaritmo) y la duración los comparo con todos los proyectos; el monto total, el aporte privado y la proporción que cubre el Estado, con la mediana de su concurso. Cada concurso fija sus propios montos y su contrapartida: un proyecto de S/ 2 millones puede ser normal en un concurso y atípico en otro, y en la mayoría de las becas, los bootcamps de código y el Concurso Nacional de Fotografía no hay contrapartida. Al comparar contra todo el dataset, las becas ocupaban 202 de los 462 atípicos; dentro de su concurso quedan 16.
+
+A cada atípico le asigno un motivo: la variable que más se aleja de lo normal, medida como z-score robusto (mediana y MAD).
 
 ### Fase 4: capacidad de inversión con XGBoost
 

@@ -28,7 +28,7 @@ Compara los ocho sectores que formó K-Means con los títulos de los proyectos: 
 
 ### Presupuestos atípicos
 
-Isolation Forest marcó 462 proyectos: son el 5.0% del total y reciben el 17.3% del monto del Estado. La página muestra esa comparación, el motivo de cada atípico y una tabla ordenada por puntaje, de más a menos atípico. Figurar en la tabla no prueba una irregularidad; indica un presupuesto que conviene revisar.
+Isolation Forest marcó 462 proyectos: son el 5.0% del total y reciben el 8.4% del monto del Estado. La página muestra esa comparación, el motivo de cada atípico y una tabla ordenada por puntaje, de más a menos atípico. Figurar en la tabla no prueba una irregularidad; indica un presupuesto que conviene revisar.
 
 La captura de esta página no se publica porque la tabla muestra nombres de personas naturales.
 
@@ -186,7 +186,7 @@ Sin filtros, las medidas deben dar los mismos valores que el pipeline. Si alguno
 | `Índice Concentración HHI` | 0.379 |
 | `Proyectos Atípicos` | 462 |
 | `% Proyectos Atípicos` | 5.0% |
-| `% Monto en Atípicos` | 17.3% |
+| `% Monto en Atípicos` | 8.4% |
 | `% Sobre lo Esperado` | 46.9% |
 | `Brecha Mediana` | S/ 0 |
 
