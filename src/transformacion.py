@@ -13,6 +13,7 @@ from src.configuracion import (
     COLS_REQUERIDAS,
     COLS_TEXTO,
     LLAVE_PROYECTO,
+    MAPEO_COLUMNAS,
     MONEDA_DOLARES,
     MONEDA_SOLES,
     REGION_NO_DETERMINADA,
@@ -46,8 +47,10 @@ def depurar_columnas(df: pd.DataFrame) -> pd.DataFrame:
     Descarta columnas casi vacías o con un único valor.
 
     Una columna con más de UMBRAL_NULOS de nulos o sin varianza no aporta
-    información a los modelos. Las columnas requeridas y las financieras se
-    conservan siempre.
+    información a los modelos. Las columnas del esquema canónico y la fecha
+    de corte del nombre del archivo se conservan siempre, porque las usan las
+    fases siguientes: con un solo archivo, por ejemplo, la fecha de corte es
+    constante y no por eso sobra.
 
     Args:
         df: Cortes concatenados.
@@ -55,7 +58,7 @@ def depurar_columnas(df: pd.DataFrame) -> pd.DataFrame:
     Returns:
         El dataset sin las columnas descartadas.
     """
-    protegidas = set(COLS_REQUERIDAS) | set(COLS_FINANCIERAS)
+    protegidas = set(MAPEO_COLUMNAS.values()) | {"Fecha_Corte_Archivo"}
     proporcion_nulos = df.isna().mean()
     valores_unicos = df.nunique(dropna=True)
 
